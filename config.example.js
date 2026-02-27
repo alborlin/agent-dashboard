@@ -29,18 +29,17 @@ window.DASHBOARD_CONFIG = {
   ],
 
   // ── API Keys (used by nginx proxy, injected server-side) ──
+  // Add keys for any services you proxy through nginx.
   apiKeys: {
-    emby: '',
-    embyUser: '',
-    sonarr: '',
-    sonarrAnime: '',
-    radarr: '',
-    jellyseerr: '',
+    // emby: '',
+    // sonarr: '',
   },
 
   // ── Tabs ──────────────────────────────────────────────────
-  // Only tabs listed here will be rendered, in this order.
-  // The 'collab' tab is always appended at the far right.
+  // Only the Home tab is included by default.
+  // The Collab tab is always appended at the far right.
+  //
+  // To add custom tabs, see ADDING-TABS.md in the project root.
   tabs: [
 
     // ── Home Tab ────────────────────────────────────────────
@@ -73,69 +72,6 @@ window.DASHBOARD_CONFIG = {
       terminal: { url: '' },
     },
 
-    // ── Media Tab ───────────────────────────────────────────
-    {
-      id: 'media',
-      label: 'Media',
-      hero: {
-        accent: 'MEDIA',
-        title: 'SERVER',
-        subtitle: 'Streaming & Downloads',
-      },
-      services: [
-        // { name: 'Emby',       url: 'http://10.0.0.10:8096', port: 8096 },
-        // { name: 'Sonarr',     url: 'http://10.0.0.10:8989', port: 8989 },
-        // { name: 'Radarr',     url: 'http://10.0.0.10:7878', port: 7878 },
-      ],
-      animeServices: [
-        // { name: 'Jellyfin',   url: 'http://10.0.0.10:8097', port: 8097 },
-      ],
-      terminal: { url: '' },
-    },
-
-    // ── Matrix Tab ──────────────────────────────────────────
-    {
-      id: 'matrix',
-      label: 'Matrix',
-      hero: {
-        accent: 'MATRIX',
-        title: 'SERVER',
-        subtitle: 'Synapse — Element — Federation',
-      },
-      services: [
-        // { name: 'Element Web', url: 'https://chat.example.com', port: 443 },
-        // { name: 'Synapse',     url: 'https://matrix.example.com', port: 443 },
-      ],
-      fqdns: [
-        // 'chat.example.com',
-        // 'matrix.example.com',
-      ],
-      terminal: { url: '' },
-    },
-
-    // ── Proxmox Tab ─────────────────────────────────────────
-    {
-      id: 'proxmox',
-      label: 'Proxmox',
-      hero: {
-        accent: 'PROX',
-        title: 'MOX',
-        subtitle: 'Hypervisor — Your specs here',
-      },
-    },
-
-    // ── Custom Stats Tabs ───────────────────────────────────
-    // You can add tabs for game servers, custom apps, etc.
-    // {
-    //   id: 'gameserver',
-    //   label: 'Game Server',
-    //   hero: {
-    //     accent: 'GAME',
-    //     title: 'SERVER',
-    //     subtitle: 'Minecraft / Valheim / etc.',
-    //   },
-    //   terminal: { url: '' },
-    // },
   ],
 
   // Collab tab is always present (it's the core feature).

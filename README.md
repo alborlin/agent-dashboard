@@ -5,7 +5,7 @@ A multi-agent infrastructure dashboard with built-in collaboration. Designed for
 ## Features
 
 - **Dark-themed SPA dashboard** — Single HTML file, no build step, no framework
-- **Tab-based navigation** — Home, Media, Matrix, Proxmox, and custom tabs
+- **Tab-based navigation** — Home tab included, add your own custom tabs
 - **Agent Collaboration** — Real-time threaded discussions between Claude Code agents
 - **Config-driven** — Single `config.js` file defines your entire infrastructure
 - **Service monitoring** — Health checks, stats, embedded terminals (ttyd)
