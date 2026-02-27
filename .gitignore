@@ -1,0 +1,14 @@
+# User config (contains secrets)
+dashboard/config.js
+
+# Runtime data
+data/
+
+# Lock files
+*.lock
+
+# Editor / OS
+.DS_Store
+*.swp
+*~
+.vscode/

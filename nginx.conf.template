@@ -1,0 +1,60 @@
+server {
+    listen 80;
+    server_name _;
+
+    # ── Static Dashboard Files ───────────────────────────
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # ── JSON Data Files (no-cache) ───────────────────────
+    # Stats JSON files written by cron collectors
+    location ~ \.(json)$ {
+        root /usr/share/nginx/html;
+        default_type application/json;
+        add_header Cache-Control "no-cache";
+        add_header Access-Control-Allow-Origin "*";
+    }
+
+    # ── Chat & Collab API ────────────────────────────────
+    # Points to the Python API server (chat-api.py)
+    # If using Docker, use 172.17.0.1 (Linux) or host.docker.internal (macOS)
+    location = /api/chat {
+        proxy_pass http://172.17.0.1:7680/api/chat;
+        proxy_set_header Host $host;
+    }
+    location /api/collab/ {
+        proxy_pass http://172.17.0.1:7680/api/collab/;
+        proxy_set_header Host $host;
+    }
+
+    # ── Service Proxies ──────────────────────────────────
+    # Add proxy blocks for each service you want to access through the dashboard.
+    # This keeps API keys and auth on the server side.
+    #
+    # Example: Emby media server
+    # location /api/emby/ {
+    #     proxy_pass http://10.0.0.10:8096/emby/;
+    #     proxy_set_header Host $host;
+    # }
+    #
+    # Example: Sonarr with API key injection
+    # location /api/sonarr/ {
+    #     proxy_pass http://10.0.0.10:8989/api/;
+    #     proxy_set_header Host $host;
+    # }
+    #
+    # Example: Service with Basic Auth
+    # location /api/adguard/ {
+    #     proxy_pass http://10.0.0.20/control/;
+    #     proxy_set_header Host $host;
+    #     proxy_set_header Authorization "Basic YOUR_BASE64_CREDENTIALS";
+    # }
+    #
+    # Example: Proxmox API (HTTPS with token)
+    # location /api/pve/ {
+    #     proxy_pass https://10.0.0.1:8006/api2/json/;
+    #     proxy_set_header Host $host;
+    #     proxy_set_header Authorization "PVEAPIToken=user@pam!tokenid=TOKEN_SECRET";
+    #     proxy_ssl_verify off;
+    # }
+}

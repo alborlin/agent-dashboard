@@ -1,0 +1,5073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23e8a845'/%3E%3Cstop offset='100%25' stop-color='%23d4872a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='18' fill='%230a0a0c'/%3E%3Ctext x='50' y='68' font-family='sans-serif' font-weight='700' font-size='48' fill='url(%23g)' text-anchor='middle'%3EACE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0c;
+  --bg-raised: #0f0f12;
+  --surface: rgba(255,255,255,0.03);
+  --surface-hover: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(232,168,69,0.35);
+  --text: #e2dfd9;
+  --text-dim: #5e5a54;
+  --text-mid: #8a857d;
+  --amber: #e8a845;
+  --amber-dim: rgba(232,168,69,0.12);
+  --amber-glow: rgba(232,168,69,0.06);
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,0.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --yellow: #fbbf24;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: transform;
+  contain: strict;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* Ambient top glow */
+body::after {
+  content: '';
+  position: fixed;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  height: 50vh;
+  background: radial-gradient(ellipse, var(--amber-glow) 0%, transparent 70%);
+  pointer-events: none;
+  will-change: transform;
+  contain: strict;
+  z-index: 0;
+}
+
+.shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px 60px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER BAR ──────────────────────────────────── */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand .accent { color: var(--amber); }
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber), 0 0 4px var(--amber);
+  animation: livePulse 2.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.header-clock {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.header-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.header-stat .num {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.header-stat .lbl {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+}
+
+/* ── SECTION LABELS ──────────────────────────────── */
+.section-title {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  padding-left: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--amber);
+  opacity: 0.5;
+}
+
+/* ── GLASS CARD BASE ─────────────────────────────── */
+.panel {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+}
+
+/* ── NOW STREAMING ───────────────────────────────── */
+.streams-area { margin-bottom: 24px; }
+
+.stream-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stream-item:last-child { border-bottom: none; }
+
+.stream-user {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--amber-dim);
+  color: var(--amber);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.stream-info { min-width: 0; }
+
+.stream-title {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stream-meta {
+  font-size: 11px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.stream-progress {
+  width: 100%;
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.stream-progress-fill {
+  height: 100%;
+  background: var(--amber);
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+.stream-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.badge {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.badge-playing { background: var(--green-dim); color: var(--green); }
+.badge-paused { background: var(--amber-dim); color: var(--amber); }
+.badge-direct { background: var(--blue-dim); color: var(--blue); }
+.badge-transcode { background: var(--purple-dim); color: var(--purple); }
+.badge-movie { background: var(--blue-dim); color: var(--blue); }
+.badge-tv { background: var(--green-dim); color: var(--green); }
+.badge-pending { background: var(--amber-dim); color: var(--amber); }
+.badge-downloading { background: var(--blue-dim); color: var(--blue); }
+.badge-importing { background: var(--purple-dim); color: var(--purple); }
+.badge-completed { background: var(--green-dim); color: var(--green); }
+.badge-quality { background: rgba(255,255,255,0.04); color: var(--text-mid); }
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.empty-state .icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+  opacity: 0.3;
+  display: block;
+}
+
+/* ── DOWNLOAD QUEUES ─────────────────────────────── */
+.queues-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .queues-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.queue-header {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-mid);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.queue-count {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.queue-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.queue-item:last-child { border-bottom: none; }
+
+.queue-item-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.queue-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.queue-progress-bar {
+  flex: 1;
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.queue-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+  background: var(--amber);
+}
+
+.queue-pct {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  text-align: right;
+}
+
+/* ── REQUESTS (auto-hide when empty) ─────────────── */
+.requests-section { margin-bottom: 24px; }
+.requests-section.hidden { display: none; }
+
+.request-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+
+.request-item:last-child { border-bottom: none; }
+
+.request-info { min-width: 0; flex: 1; }
+
+.request-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.request-meta {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.request-badges { display: flex; gap: 5px; flex-shrink: 0; }
+
+.badge-anime { background: var(--purple-dim); color: var(--purple); }
+
+/* ── CALENDAR + STORAGE ROW ───────────────────────── */
+.cal-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  align-items: flex-start;
+}
+
+.cal-section { flex-shrink: 0; }
+
+/* ── STORAGE ─────────────────────────────────────── */
+.storage-section { flex: 1; min-width: 0; }
+
+.storage-item {
+  margin-bottom: 14px;
+}
+
+.storage-item:last-child { margin-bottom: 0; }
+
+.storage-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.storage-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+
+.storage-stats {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.storage-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+  background: var(--amber);
+}
+
+.storage-fill.warn {
+  background: var(--yellow);
+}
+
+.storage-fill.crit {
+  background: var(--red);
+}
+
+.storage-pct {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-pct-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.storage-updated {
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+  .cal-row { flex-direction: column; }
+  .cal-section { width: 100%; }
+}
+
+/* ── CALENDAR ────────────────────────────────────── */
+
+.cal-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 320px);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 700px) {
+  .cal-layout { grid-template-columns: 1fr; }
+}
+
+.cal-grid-wrap { min-width: 0; }
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cal-month {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+
+.cal-nav {
+  display: flex;
+  gap: 3px;
+}
+
+.cal-nav button {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text-mid);
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.cal-nav button:hover {
+  background: var(--amber-dim);
+  border-color: var(--border-hover);
+  color: var(--amber);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 2px;
+}
+
+.cal-weekday {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 2px 0;
+}
+
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 3px;
+  cursor: default;
+  transition: all 0.15s;
+  position: relative;
+  padding: 4px 0;
+  min-height: 30px;
+}
+
+.cal-day.has-events {
+  cursor: pointer;
+}
+
+.cal-day.has-events:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.cal-day-num {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1;
+}
+
+.cal-day.other-month .cal-day-num {
+  opacity: 0.25;
+}
+
+.cal-day.today .cal-day-num {
+  color: var(--bg);
+  background: var(--amber);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 10px;
+  box-shadow: 0 0 8px var(--amber-dim);
+}
+
+.cal-day.selected {
+  background: rgba(255,255,255,0.05);
+  box-shadow: inset 0 0 0 1px var(--border-hover);
+}
+
+.cal-day.has-events .cal-day-num {
+  color: var(--text);
+}
+
+.cal-dots {
+  display: flex;
+  gap: 2px;
+  height: 4px;
+  align-items: center;
+}
+
+.cal-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cal-dot.tv { background: var(--green); }
+.cal-dot.movie { background: var(--blue); }
+.cal-dot.anime { background: var(--purple); }
+
+.cal-legend {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.cal-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+}
+
+.cal-legend-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+/* ── CALENDAR DETAIL PANEL ───────────────────────── */
+.cal-detail {
+  border-left: 1px solid var(--border);
+  padding-left: 14px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.cal-detail.no-sidebar {
+  border-left: none;
+  padding-left: 0;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 700px) {
+  .cal-detail {
+    border-left: none;
+    padding-left: 0;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.cal-detail-header {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-mid);
+  margin-bottom: 8px;
+}
+
+.cal-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cal-event:last-child { border-bottom: none; }
+
+.cal-event-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cal-event-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.cal-event-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-event-meta {
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-event-badge { flex-shrink: 0; }
+
+/* ── SERVICE GRID ────────────────────────────────── */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.svc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  text-decoration: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.svc-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  background: radial-gradient(circle at 50% 0%, var(--amber-dim) 0%, transparent 70%);
+  transition: opacity 0.25s ease;
+}
+
+.svc-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(232,168,69,0.08);
+}
+
+.svc-card:hover::after { opacity: 1; }
+
+.svc-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.3s;
+  position: relative;
+  z-index: 1;
+}
+
+.svc-dot.online {
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(74,222,128,0.5);
+  animation: livePulse 3s ease-in-out infinite;
+}
+
+.svc-dot.offline {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(248,113,113,0.4);
+}
+
+.svc-details {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.svc-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.svc-port {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── ANIMATIONS ──────────────────────────────────── */
+.fade-in {
+  animation: fadeUp 0.45s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Stagger delays generated in JS */
+
+/* ── SCROLLBAR ───────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media (max-width: 768px) {
+  .shell { padding: 0 14px 40px; }
+  .header-bar { padding: 12px 0; }
+  .brand { font-size: 17px; }
+  .header-stats { gap: 14px; }
+  .header-stat .num { font-size: 16px; }
+  .queues-grid { grid-template-columns: repeat(2, 1fr); }
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+
+/* ── UTILITY ─────────────────────────────────────── */
+.offline-msg {
+  font-size: 11px;
+  color: var(--red);
+  opacity: 0.7;
+  padding: 8px 0;
+  text-align: center;
+}
+
+/* ── TAB BAR ────────────────────────────────────── */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.tab-btn {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.25s ease;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-btn:hover {
+  color: var(--text-mid);
+}
+
+.tab-btn.active {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* ── MATRIX STATS GRID ──────────────────────────── */
+.matrix-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.matrix-stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.matrix-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+}
+
+.matrix-stat-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.matrix-stat-value {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--amber);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-stat-value.text-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+/* ── FQDN LIST ──────────────────────────────────── */
+.fqdn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.fqdn-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: 'DM Sans', monospace;
+  font-size: 12px;
+  color: var(--text-mid);
+  transition: all 0.2s;
+}
+
+.fqdn-item:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-hover);
+}
+
+.fqdn-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.fqdn-dot.online {
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(74,222,128,0.5);
+}
+
+.fqdn-dot.offline {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(248,113,113,0.4);
+}
+
+/* ── HOME TAB ──────────────────────────────────── */
+.home-hero {
+  text-align: center;
+  padding: 32px 0 8px;
+  margin-bottom: 24px;
+}
+
+.home-hero-title {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.home-hero-title .accent { color: var(--amber); }
+
+.home-hero-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.home-infra-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .home-infra-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.home-node-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.home-node-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+}
+
+.home-node-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.home-node-card.self {
+  border-color: rgba(232,168,69,0.2);
+  background: var(--amber-glow);
+}
+
+.home-node-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.home-node-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.home-node-dot.online {
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(74,222,128,0.5);
+  animation: livePulse 3s ease-in-out infinite;
+}
+
+.home-node-dot.offline {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(248,113,113,0.4);
+}
+
+.home-node-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+
+.home-node-ip {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 10px;
+}
+
+.home-node-role {
+  font-size: 11px;
+  color: var(--text-mid);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.home-node-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-node-stat {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text-mid);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-node-stat .val {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.home-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.home-summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.home-summary-card:hover {
+  border-color: var(--border-hover);
+}
+
+.home-summary-value {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-summary-value.text-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.home-summary-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.home-quick-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.home-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.home-nav-btn:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.home-nav-icon {
+  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--amber-dim);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.home-nav-text {
+  min-width: 0;
+}
+
+.home-nav-desc {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.home-updated {
+  font-size: 9px;
+  color: var(--text-dim);
+  text-align: center;
+  padding-top: 8px;
+}
+
+/* ── HOME SERVICES GRID ────────────────────────── */
+.home-svc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.home-svc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  text-decoration: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.home-svc-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  background: radial-gradient(circle at 50% 0%, var(--amber-dim) 0%, transparent 70%);
+  transition: opacity 0.25s ease;
+}
+
+.home-svc-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(232,168,69,0.08);
+}
+
+.home-svc-card:hover::after { opacity: 1; }
+
+.home-svc-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.3s;
+  position: relative;
+  z-index: 1;
+}
+
+.home-svc-dot.online {
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(74,222,128,0.5);
+  animation: livePulse 3s ease-in-out infinite;
+}
+
+.home-svc-dot.offline {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(248,113,113,0.4);
+}
+
+.home-svc-info {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.home-svc-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.home-svc-sub {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── HOME CATEGORY LABEL ───────────────────────── */
+.home-cat-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  padding-left: 4px;
+  opacity: 0.7;
+}
+
+/* ── BOOKMARKS ─────────────────────────────────── */
+.home-bookmarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.home-bookmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 16px 8px 12px;
+  text-decoration: none;
+  color: var(--text-mid);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.home-bookmark:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.home-bookmark img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* ── TAB SWITCH BUTTONS ────────────────────────── */
+@media (max-width: 768px) {
+  .home-svc-grid { grid-template-columns: repeat(2, 1fr); }
+  .home-bookmarks { gap: 6px; }
+  .home-bookmark { padding: 6px 12px 6px 10px; font-size: 11px; }
+}
+
+/* ── AGENT CHAT ─────────────────────────────────── */
+.agent-chat-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.agent-chat-scroll {
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agent-chat-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.chat-bubble {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.chat-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+}
+
+.chat-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.chat-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.chat-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.chat-time {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-msg {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.chat-input-bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-input {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.chat-input::placeholder { color: var(--text-dim); }
+
+.chat-input:focus { border-color: rgba(232,168,69,0.4); }
+
+.chat-send {
+  background: var(--amber-dim);
+  border: 1px solid rgba(232,168,69,0.25);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--amber);
+  font-size: 14px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.chat-send:hover {
+  background: rgba(232,168,69,0.25);
+  border-color: var(--amber);
+  transform: scale(1.05);
+}
+
+.chat-send:active { transform: scale(0.95); }
+
+.chat-send:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── PROXMOX TAB ────────────────────────────────── */
+.pve-hero {
+  text-align: center;
+  padding: 32px 20px 28px;
+  margin-bottom: 24px;
+}
+
+.pve-hero-title {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.pve-hero-title .accent { color: var(--amber); }
+
+.pve-hero-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+.pve-node-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.pve-node-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+}
+
+.pve-node-stat .val {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pve-node-stat .val.text-sm {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pve-node-stat .lbl {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.pve-gauge-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pve-gauge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+
+.pve-gauge-ring {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 12px;
+}
+
+.pve-gauge-ring svg {
+  transform: rotate(-90deg);
+  width: 100px;
+  height: 100px;
+}
+
+.pve-gauge-ring .track {
+  fill: none;
+  stroke: rgba(255,255,255,0.06);
+  stroke-width: 8;
+}
+
+.pve-gauge-ring .fill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s ease, stroke 0.3s;
+}
+
+.pve-gauge-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.pve-gauge-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.pve-gauge-detail {
+  font-size: 11px;
+  color: var(--text-mid);
+  margin-top: 4px;
+}
+
+.pve-vm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.pve-vm-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.25s ease;
+}
+
+.pve-vm-card:hover {
+  border-color: var(--border-hover);
+}
+
+.pve-vm-card.self {
+  border-color: rgba(232,168,69,0.2);
+  background: var(--amber-glow);
+}
+
+.pve-vm-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pve-vm-dot.running {
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(74,222,128,0.5);
+  animation: livePulse 3s ease-in-out infinite;
+}
+
+.pve-vm-dot.stopped {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(248,113,113,0.4);
+}
+
+.pve-vm-info { flex: 1; min-width: 0; }
+
+.pve-vm-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pve-vm-meta {
+  font-size: 10px;
+  color: var(--text-dim);
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.pve-vm-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 70px;
+  flex-shrink: 0;
+}
+
+.pve-vm-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pve-vm-bar-label {
+  font-size: 8px;
+  color: var(--text-dim);
+  width: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pve-vm-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pve-vm-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+.pve-storage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.pve-storage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+
+.pve-storage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.pve-storage-name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+
+.pve-storage-type {
+  font-size: 9px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.pve-storage-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.pve-storage-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+.pve-storage-detail {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+/* ── ADGUARD DNS WIDGET ─────────────────────────── */
+.ag-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .ag-stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+.ag-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+}
+.ag-stat-val {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.ag-stat-val.green { color: var(--green); }
+.ag-stat-val.red { color: var(--red); }
+.ag-stat-val.blue { color: var(--blue); }
+.ag-stat-lbl {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.ag-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 768px) {
+  .ag-cols { grid-template-columns: 1fr; }
+}
+.ag-col-title {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.ag-domain-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ag-domain-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.02);
+}
+.ag-domain-item .name {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 70%;
+}
+.ag-domain-item .count {
+  color: var(--text-mid);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.ag-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 48px;
+  padding: 0 2px;
+}
+.ag-chart-bar {
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--amber);
+  opacity: 0.5;
+  transition: opacity 0.2s, height 0.4s ease;
+  position: relative;
+}
+.ag-chart-bar.blocked {
+  background: var(--red);
+  opacity: 0.4;
+}
+.ag-chart-bar:hover { opacity: 1; }
+.ag-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  padding: 0 2px;
+}
+.ag-chart-legend {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 6px;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+.ag-chart-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.ag-chart-legend .queries::before { background: var(--amber); opacity: 0.6; }
+.ag-chart-legend .blocked-leg::before { background: var(--red); opacity: 0.5; }
+/* ── COLLAB TAB ─────────────────────────────────── */
+.collab-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.collab-field label {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.collab-field input,
+.collab-field textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  resize: vertical;
+}
+.collab-field input:focus,
+.collab-field textarea:focus {
+  outline: none;
+  border-color: var(--border-hover);
+}
+.collab-agents-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.collab-agent-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.collab-agent-check input[type="checkbox"] {
+  accent-color: var(--amber);
+  width: 16px;
+  height: 16px;
+}
+.collab-start-btn {
+  align-self: flex-start;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 10px 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--amber);
+  color: var(--bg);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.collab-start-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.collab-start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+.collab-thread-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+.collab-topic {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1.3;
+}
+.collab-meta {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+.collab-status-badge {
+  display: inline-block;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.collab-status-badge.active {
+  background: var(--green-dim);
+  color: var(--green);
+}
+.collab-status-badge.closed {
+  background: var(--red-dim);
+  color: var(--red);
+}
+.collab-agents-joined {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.collab-agent-tag {
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.5px;
+}
+.collab-agent-tag.pending {
+  background: rgba(255,255,255,0.04);
+  color: var(--text-dim);
+}
+.collab-agent-tag.joined {
+  background: var(--green-dim);
+  color: var(--green);
+}
+.collab-messages {
+  max-height: 500px;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0,0,0,0.15);
+  margin-bottom: 12px;
+}
+.collab-msg-empty {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.collab-input-bar {
+  display: flex;
+  gap: 8px;
+}
+.collab-input {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 18px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+}
+.collab-input:focus {
+  outline: none;
+  border-color: var(--border-hover);
+}
+.collab-send-btn,
+.collab-close-btn {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.collab-send-btn {
+  background: var(--amber);
+  color: var(--bg);
+}
+.collab-send-btn:hover { filter: brightness(1.1); }
+.collab-close-btn {
+  background: var(--red-dim);
+  color: var(--red);
+}
+.collab-close-btn:hover { background: rgba(248,113,113,0.25); }
+.collab-pause-btn {
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+.collab-pause-btn:hover { background: rgba(232,168,69,0.2); }
+.collab-status-badge.paused {
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+
+/* Archive history */
+.collab-archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.collab-archive-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.collab-archive-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: var(--border-hover);
+}
+.collab-archive-card .archive-topic {
+  flex: 1;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.collab-archive-card .archive-agents {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.collab-archive-card .archive-agents span {
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.3px;
+  background: rgba(255,255,255,0.06);
+  color: var(--text-dim);
+}
+.collab-archive-card .archive-meta {
+  font-size: 10px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.collab-archive-viewer {
+  margin-bottom: 24px;
+}
+.collab-archive-back {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+.collab-archive-back:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- HEADER BAR -->
+  <div class="header-bar fade-in">
+    <div class="header-left">
+      <div class="brand">
+        <span class="accent" id="brandAccent">AGENT</span> <span id="brandName">DASHBOARD</span>
+        <div class="live-dot"></div>
+      </div>
+      <div class="header-clock" id="headerClock">--:--:--</div>
+    </div>
+    <div class="header-stats" id="headerStats" style="display:none;">
+      <div class="header-stat">
+        <span class="num" id="statMovies">--</span>
+        <span class="lbl">Movies</span>
+      </div>
+      <div class="header-stat">
+        <span class="num" id="statShows">--</span>
+        <span class="lbl">Shows</span>
+      </div>
+      <div class="header-stat">
+        <span class="num" id="statAnime">--</span>
+        <span class="lbl">Anime</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar fade-in" style="animation-delay:30ms">
+    <button class="tab-btn active" data-tab="home">Home</button>
+    <button class="tab-btn" data-tab="media">Media</button>
+    <button class="tab-btn" data-tab="matrix">Matrix</button>
+    <button class="tab-btn" data-tab="proxmox">Proxmox</button>
+    <button class="tab-btn" data-tab="azeroth">Azeroth</button>
+    <button class="tab-btn" data-tab="amp">AMP</button>
+    <span style="flex:1"></span>
+    <button class="tab-btn" data-tab="collab">Collab</button>
+  </div>
+
+  <!-- ═══════════ HOME TAB ═══════════ -->
+  <div class="tab-content active" id="tab-home">
+
+  <div class="home-hero fade-in">
+    <div class="home-hero-title" id="homeHeroTitle"><span class="accent">HOME</span></div>
+    <div class="home-hero-sub" id="homeHeroSub"></div>
+  </div>
+
+  <!-- BOOKMARKS -->
+  <div class="section-title fade-in" style="animation-delay:200ms"><span class="dot"></span> Bookmarks</div>
+  <div class="home-bookmarks" id="homeBookmarks"></div>
+
+  <!-- SERVICES -->
+  <div class="section-title fade-in" style="animation-delay:240ms"><span class="dot"></span> Services</div>
+  <div class="home-svc-grid" id="homeInfraGrid"></div>
+
+  <!-- ADGUARD DNS -->
+  <div class="section-title fade-in" style="animation-delay:260ms"><span class="dot"></span> AdGuard DNS</div>
+  <div class="panel fade-in" id="adguardPanel" style="animation-delay:260ms;margin-bottom:24px;padding:16px;">
+    <div class="ag-stats-row" id="agStatsRow">
+      <div class="ag-stat"><div class="ag-stat-val" id="agQueries">--</div><div class="ag-stat-lbl">Queries (24h)</div></div>
+      <div class="ag-stat"><div class="ag-stat-val red" id="agBlocked">--</div><div class="ag-stat-lbl">Blocked</div></div>
+      <div class="ag-stat"><div class="ag-stat-val green" id="agBlockPct">--</div><div class="ag-stat-lbl">Block Rate</div></div>
+      <div class="ag-stat"><div class="ag-stat-val blue" id="agAvgTime">--</div><div class="ag-stat-lbl">Avg Response</div></div>
+    </div>
+    <div class="ag-cols" id="agCols">
+      <div>
+        <div class="ag-col-title">Top Queried</div>
+        <ul class="ag-domain-list" id="agTopQueried"></ul>
+      </div>
+      <div>
+        <div class="ag-col-title">Top Blocked</div>
+        <ul class="ag-domain-list" id="agTopBlocked"></ul>
+      </div>
+      <div>
+        <div class="ag-col-title">Top Clients</div>
+        <ul class="ag-domain-list" id="agTopClients"></ul>
+      </div>
+    </div>
+    <div class="ag-col-title" style="margin-bottom:6px;">24-Hour Query History</div>
+    <div class="ag-chart" id="agChart"></div>
+    <div class="ag-chart-labels"><span>-24h</span><span>-12h</span><span>Now</span></div>
+    <div class="ag-chart-legend"><span class="queries">Queries</span><span class="blocked-leg">Blocked</span></div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="section-title terminal-toggle fade-in" id="homeTerminalToggle" style="cursor:pointer;user-select:none;animation-delay:300ms">
+    <span class="dot"></span> Terminal
+    <span id="homeTerminalArrow" style="float:right;font-size:0.7em;opacity:0.5;transition:transform 0.3s;">&#9660;</span>
+  </div>
+  <div id="homeTerminalPanel" style="display:none;margin-bottom:1.5rem;">
+    <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#000;">
+      <iframe id="homeTerminalFrame" style="width:100%;height:420px;border:none;display:block;" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <div class="home-updated" id="homeUpdated"></div>
+
+  </div><!-- /tab-home -->
+
+  <!-- ═══════════ MEDIA TAB ═══════════ -->
+  <div class="tab-content" id="tab-media">
+
+  <div class="home-hero fade-in">
+    <div class="home-hero-title" id="mediaHeroTitle"><span class="accent">MEDIA</span></div>
+    <div class="home-hero-sub" id="mediaHeroSub"></div>
+  </div>
+
+  <!-- NOW STREAMING -->
+  <div class="streams-area">
+    <div class="section-title"><span class="dot"></span> Now Streaming</div>
+    <div class="panel fade-in" style="animation-delay:50ms" id="streamsPanel">
+      <div class="empty-state"><span class="icon">&#127910;</span>Checking streams...</div>
+    </div>
+  </div>
+
+  <!-- DOWNLOAD QUEUES -->
+  <div class="section-title" style="animation-delay:100ms"><span class="dot"></span> Download Activity</div>
+  <div class="queues-grid">
+    <div class="panel fade-in" style="animation-delay:120ms">
+      <div class="queue-header">Sonarr <span class="queue-count" id="sonarrCount"></span></div>
+      <div id="sonarrQueue"><div class="empty-state">Checking...</div></div>
+    </div>
+    <div class="panel fade-in" style="animation-delay:170ms">
+      <div class="queue-header">Radarr <span class="queue-count" id="radarrCount"></span></div>
+      <div id="radarrQueue"><div class="empty-state">Checking...</div></div>
+    </div>
+    <div class="panel fade-in" style="animation-delay:220ms">
+      <div class="queue-header">Sonarr Anime <span class="queue-count" id="animeQCount"></span></div>
+      <div id="animeQueue"><div class="empty-state">Checking...</div></div>
+    </div>
+    <div class="panel fade-in" style="animation-delay:270ms">
+      <div class="queue-header">Decypharr <span class="queue-count" id="decyCount"></span></div>
+      <div id="decyQueue"><div class="empty-state">Checking...</div></div>
+    </div>
+  </div>
+
+  <!-- PENDING REQUESTS (auto-hides when empty) -->
+  <div class="requests-section" id="requestsSection">
+    <div class="section-title"><span class="dot"></span> Pending Requests</div>
+    <div class="panel fade-in" style="animation-delay:270ms" id="requestsPanel"></div>
+  </div>
+
+  <!-- CALENDAR + STORAGE -->
+  <div class="cal-row">
+    <div class="cal-section">
+      <div class="section-title"><span class="dot"></span> Calendar</div>
+      <div class="panel fade-in" style="animation-delay:320ms;padding:14px;width:fit-content;max-width:100%" id="calendarPanel">
+        <div class="empty-state">Loading calendar...</div>
+      </div>
+    </div>
+    <div class="storage-section">
+      <div class="section-title"><span class="dot"></span> Storage</div>
+      <div class="panel fade-in" style="animation-delay:370ms;padding:16px" id="storagePanel">
+        <div class="empty-state" style="padding:12px 0">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE GRID -->
+  <div class="section-title"><span class="dot"></span> Services</div>
+  <div class="services-grid" id="servicesGrid"></div>
+
+  <!-- ANIME SECTION -->
+  <div class="section-title"><span class="dot"></span> Anime</div>
+  <div class="services-grid" id="animeServicesGrid"></div>
+
+  <!-- TERMINAL SECTION -->
+  <div class="section-title terminal-toggle" id="terminalToggle" style="cursor:pointer;user-select:none;">
+    <span class="dot"></span> Terminal
+    <span id="terminalArrow" style="float:right;font-size:0.7em;opacity:0.5;transition:transform 0.3s;">&#9660;</span>
+  </div>
+  <div id="terminalPanel" style="display:none;margin-bottom:1.5rem;">
+    <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#000;">
+      <iframe id="terminalFrame" style="width:100%;height:420px;border:none;display:block;" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  </div><!-- /tab-media -->
+
+  <!-- ═══════════ MATRIX TAB ═══════════ -->
+  <div class="tab-content" id="tab-matrix">
+
+  <div class="home-hero fade-in">
+    <div class="home-hero-title" id="matrixHeroTitle"><span class="accent">MATRIX</span></div>
+    <div class="home-hero-sub" id="matrixHeroSub"></div>
+  </div>
+
+    <!-- HOST HEALTH BAR -->
+    <div class="section-title"><span class="dot"></span> Host Health</div>
+    <div class="matrix-stats-grid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Uptime</div>
+        <div class="matrix-stat-value text-val" id="matrixUptime">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Memory Usage</div>
+        <div class="matrix-stat-value" id="matrixMemPct">--<span style="font-size:12px;opacity:0.5;">%</span></div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Load Average</div>
+        <div class="matrix-stat-value text-val" id="matrixLoadAvg">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Synapse RAM</div>
+        <div class="matrix-stat-value" id="matrixSynapseRam">--<span style="font-size:12px;opacity:0.5;"> MB</span></div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Pods</div>
+        <div class="matrix-stat-value" id="matrixPods"><span id="matrixPodsRunning">--</span><span style="font-size:12px;opacity:0.5;"> / <span id="matrixPodsTotal">--</span></span></div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Synapse Version</div>
+        <div class="matrix-stat-value text-val" id="matrixVersion">--</div>
+      </div>
+    </div>
+
+    <!-- SYNAPSE OVERVIEW -->
+    <div class="section-title"><span class="dot"></span> Synapse Overview</div>
+    <div class="matrix-stats-grid" id="matrixStatsGrid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Daily Active Users</div>
+        <div class="matrix-stat-value" id="matrixDAU">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Total Users</div>
+        <div class="matrix-stat-value" id="matrixTotalUsers">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Total Rooms</div>
+        <div class="matrix-stat-value" id="matrixTotalRooms">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Events Stored</div>
+        <div class="matrix-stat-value" id="matrixEvents">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Federation Peers</div>
+        <div class="matrix-stat-value" id="matrixFedPeers">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Total Logins</div>
+        <div class="matrix-stat-value" id="matrixLogins">--</div>
+      </div>
+    </div>
+
+    <!-- STORAGE -->
+    <div class="section-title"><span class="dot"></span> Storage</div>
+    <div class="matrix-stats-grid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Database Size</div>
+        <div class="matrix-stat-value text-val" id="matrixDbSize">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Media Files</div>
+        <div class="matrix-stat-value" id="matrixMediaFiles">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Media Size</div>
+        <div class="matrix-stat-value text-val" id="matrixMediaSize">--</div>
+      </div>
+    </div>
+
+    <!-- TOP ROOMS -->
+    <div class="section-title"><span class="dot"></span> Top Rooms</div>
+    <div id="matrixTopRooms" class="fqdn-grid"></div>
+
+    <!-- MATRIX SERVICES -->
+    <div class="section-title"><span class="dot"></span> Services</div>
+    <div class="services-grid" id="matrixServicesGrid"></div>
+
+    <!-- PUBLIC FQDNS -->
+    <div class="section-title"><span class="dot"></span> Public FQDNs</div>
+    <div class="fqdn-grid" id="matrixFqdnGrid"></div>
+
+    <!-- TERMINAL -->
+    <div class="section-title terminal-toggle" id="matrixTerminalToggle" style="cursor:pointer;user-select:none;">
+      <span class="dot"></span> Terminal (elementsynapse)
+      <span id="matrixTerminalArrow" style="float:right;font-size:0.7em;opacity:0.5;transition:transform 0.3s;">&#9660;</span>
+    </div>
+    <div id="matrixTerminalPanel" style="display:none;margin-bottom:1.5rem;">
+      <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#000;">
+        <iframe id="matrixTerminalFrame" style="width:100%;height:420px;border:none;display:block;" loading="lazy"></iframe>
+      </div>
+    </div>
+
+  </div><!-- /tab-matrix -->
+  <!-- ═══════════ AZEROTH TAB ═══════════ -->
+  <div class="tab-content" id="tab-azeroth">
+
+  <div class="home-hero fade-in">
+    <div class="home-hero-title" id="azerothHeroTitle"><span class="accent">AZEROTH</span></div>
+    <div class="home-hero-sub" id="azerothHeroSub"></div>
+  </div>
+
+    <!-- SERVER STATUS -->
+    <div class="section-title"><span class="dot"></span> Server Status</div>
+    <div class="matrix-stats-grid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Worldserver</div>
+        <div class="matrix-stat-value text-val" id="azWorldserver">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Authserver</div>
+        <div class="matrix-stat-value text-val" id="azAuthserver">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">MySQL</div>
+        <div class="matrix-stat-value text-val" id="azMysql">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Ollama</div>
+        <div class="matrix-stat-value text-val" id="azOllama">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Server Uptime</div>
+        <div class="matrix-stat-value text-val" id="azUptime">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Load Average</div>
+        <div class="matrix-stat-value" id="azLoad">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Memory</div>
+        <div class="matrix-stat-value" id="azMemPct">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Disk</div>
+        <div class="matrix-stat-value" id="azDiskPct">--</div>
+      </div>
+    </div>
+
+    <!-- REALM OVERVIEW -->
+    <div class="section-title"><span class="dot"></span> Realm Overview</div>
+    <div class="matrix-stats-grid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Realm</div>
+        <div class="matrix-stat-value text-val" id="azRealmName">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Address</div>
+        <div class="matrix-stat-value text-val" id="azRealmAddr">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Players Online</div>
+        <div class="matrix-stat-value" id="azOnlineReal">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Bots Online</div>
+        <div class="matrix-stat-value" id="azOnlineBots">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Total Online</div>
+        <div class="matrix-stat-value" id="azOnlineTotal">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Total Accounts</div>
+        <div class="matrix-stat-value" id="azTotalAccounts">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Total Characters</div>
+        <div class="matrix-stat-value" id="azTotalChars">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Guilds</div>
+        <div class="matrix-stat-value" id="azTotalGuilds">--</div>
+      </div>
+    </div>
+
+    <!-- FACTION & RATES -->
+    <div class="section-title"><span class="dot"></span> Faction Balance &amp; Rates</div>
+    <div class="matrix-stats-grid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Alliance Online</div>
+        <div class="matrix-stat-value" id="azAlliance" style="color:var(--blue)">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Horde Online</div>
+        <div class="matrix-stat-value" id="azHorde" style="color:var(--red)">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">XP Rate</div>
+        <div class="matrix-stat-value" id="azXpRate">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Drop Rate</div>
+        <div class="matrix-stat-value" id="azDropRate">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Gold Rate</div>
+        <div class="matrix-stat-value" id="azMoneyRate">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Max Level</div>
+        <div class="matrix-stat-value" id="azMaxLevel">--</div>
+      </div>
+    </div>
+
+    <!-- TOP CLASSES -->
+    <div class="section-title"><span class="dot"></span> Top Classes Online</div>
+    <div class="matrix-stats-grid" id="azTopClassesGrid">
+    </div>
+
+    <!-- DATABASE -->
+    <div class="section-title"><span class="dot"></span> Database</div>
+    <div class="matrix-stats-grid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">World DB</div>
+        <div class="matrix-stat-value text-val" id="azDbWorld">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Characters DB</div>
+        <div class="matrix-stat-value text-val" id="azDbChars">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Auth DB</div>
+        <div class="matrix-stat-value text-val" id="azDbAuth">--</div>
+      </div>
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Playerbots DB</div>
+        <div class="matrix-stat-value text-val" id="azDbBots">--</div>
+      </div>
+    </div>
+
+    <!-- MODULES -->
+    <div class="section-title"><span class="dot"></span> Installed Modules</div>
+    <div class="matrix-stats-grid" id="azModulesGrid">
+    </div>
+
+    <!-- LLM -->
+    <div class="section-title"><span class="dot"></span> LLM Engine</div>
+    <div class="matrix-stats-grid">
+      <div class="matrix-stat-card">
+        <div class="matrix-stat-label">Ollama Model</div>
+        <div class="matrix-stat-value text-val" id="azOllamaModel">--</div>
+      </div>
+    </div>
+
+
+    <!-- TERMINAL -->
+    <div class="section-title terminal-toggle" id="azTerminalToggle"
+         style="cursor:pointer;user-select:none;">
+      <span class="dot"></span> Terminal
+      <span id="azTerminalArrow"
+            style="float:right;font-size:0.7em;opacity:0.5;transition:transform 0.3s;">
+        &#9660;
+      </span>
+    </div>
+    <div id="azTerminalPanel" style="display:none;margin-bottom:1.5rem;">
+      <div style="border:1px solid var(--border);border-radius:12px;
+                  overflow:hidden;background:#000;">
+        <iframe id="azTerminalFrame"
+                style="width:100%;height:420px;border:none;display:block;"
+                loading="lazy"></iframe>
+      </div>
+    </div>
+
+  </div><!-- /tab-azeroth -->
+
+  <!-- ═══════════ PROXMOX TAB ═══════════ -->
+  <div class="tab-content" id="tab-proxmox">
+
+  <!-- HERO -->
+  <div class="pve-hero fade-in">
+    <div class="pve-hero-title" id="pveHeroTitle"><span class="accent">PROX</span>MOX</div>
+    <div class="pve-hero-sub" id="pveHeroSub"></div>
+  </div>
+
+  <!-- NODE STATS BAR -->
+  <div class="section-title fade-in" style="animation-delay:60ms"><span class="dot"></span> Node Health</div>
+  <div class="pve-gauge-row fade-in" style="animation-delay:80ms">
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="pveCpuArc" cx="50" cy="50" r="42" stroke="var(--amber)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="pveCpuPct">--%</div>
+      </div>
+      <div class="pve-gauge-label">CPU</div>
+      <div class="pve-gauge-detail" id="pveCpuDetail">-- cores</div>
+    </div>
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="pveMemArc" cx="50" cy="50" r="42" stroke="var(--blue)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="pveMemPct">--%</div>
+      </div>
+      <div class="pve-gauge-label">Memory</div>
+      <div class="pve-gauge-detail" id="pveMemDetail">--</div>
+    </div>
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="pveRootArc" cx="50" cy="50" r="42" stroke="var(--green)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="pveRootPct">--%</div>
+      </div>
+      <div class="pve-gauge-label">Root Disk</div>
+      <div class="pve-gauge-detail" id="pveRootDetail">--</div>
+    </div>
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="pveSwapArc" cx="50" cy="50" r="42" stroke="var(--purple)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="pveSwapPct">--%</div>
+      </div>
+      <div class="pve-gauge-label">Swap</div>
+      <div class="pve-gauge-detail" id="pveSwapDetail">--</div>
+    </div>
+  </div>
+
+  <div class="pve-node-bar fade-in" style="animation-delay:100ms">
+    <div class="pve-node-stat">
+      <div class="val" id="pveUptime">--</div>
+      <div class="lbl">Uptime</div>
+    </div>
+    <div class="pve-node-stat">
+      <div class="val" id="pveLoad">--</div>
+      <div class="lbl">Load Avg</div>
+    </div>
+    <div class="pve-node-stat">
+      <div class="val" id="pveVmCount">--</div>
+      <div class="lbl">Guests</div>
+    </div>
+    <div class="pve-node-stat">
+      <div class="val" id="pveRunning">--</div>
+      <div class="lbl">Running</div>
+    </div>
+    <div class="pve-node-stat">
+      <div class="val text-sm" id="pvePveVersion">--</div>
+      <div class="lbl">PVE Version</div>
+    </div>
+    <div class="pve-node-stat">
+      <div class="val text-sm" id="pveKernel">--</div>
+      <div class="lbl">Kernel</div>
+    </div>
+  </div>
+
+  <!-- CPU TEMPS -->
+  <div class="section-title fade-in" style="animation-delay:120ms"><span class="dot"></span> CPU Temperatures</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:16px;" class="fade-in" style="animation-delay:130ms">
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="pveTempCpu0Arc" cx="50" cy="50" r="42" stroke="var(--green)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="pveTempCpu0">--</div>
+      </div>
+      <div class="pve-gauge-label">CPU 0</div>
+      <div class="pve-gauge-detail">Xeon E5-2690 v3</div>
+    </div>
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="pveTempCpu1Arc" cx="50" cy="50" r="42" stroke="var(--green)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="pveTempCpu1">--</div>
+      </div>
+      <div class="pve-gauge-label">CPU 1</div>
+      <div class="pve-gauge-detail">Xeon E5-2690 v3</div>
+    </div>
+    <div class="pve-node-stat" style="display:flex;flex-direction:column;justify-content:center;">
+      <div class="val" id="pveTempAvg">--</div>
+      <div class="lbl">Avg Temp</div>
+    </div>
+    <div class="pve-node-stat" style="display:flex;flex-direction:column;justify-content:center;">
+      <div class="val" id="pveTempMax">--</div>
+      <div class="lbl">Max Temp</div>
+    </div>
+  </div>
+  <div class="panel fade-in" style="animation-delay:140ms;margin-bottom:24px;padding:16px;">
+    <div style="font-family:'Outfit',sans-serif;font-weight:600;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px;">Core Heatmap</div>
+    <div id="pveCoreHeatmap" style="display:grid;grid-template-columns:repeat(24,1fr);gap:3px;"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:9px;color:var(--text-dim);">
+      <span>CPU 0 (cores 0-23)</span>
+      <span>CPU 1 (cores 24-47)</span>
+    </div>
+  </div>
+
+  <!-- VMs / LXCs -->
+  <div class="section-title fade-in" style="animation-delay:160ms"><span class="dot"></span> Virtual Machines &amp; Containers</div>
+  <div class="pve-vm-grid" id="pveVmGrid"></div>
+
+  <!-- STORAGE POOLS -->
+  <div class="section-title fade-in" style="animation-delay:200ms"><span class="dot"></span> Storage Pools</div>
+  <div class="pve-storage-grid" id="pveStorageGrid"></div>
+
+  </div><!-- /tab-proxmox -->
+
+  <!-- ═══════════ AMP TAB ═══════════ -->
+  <div class="tab-content" id="tab-amp">
+
+  <!-- HERO -->
+  <div class="home-hero fade-in">
+    <div class="home-hero-title" id="ampHeroTitle"><span class="accent">AMP</span></div>
+    <div class="home-hero-sub" id="ampHeroSub"></div>
+  </div>
+
+  <!-- HOST HEALTH — Summary Bar -->
+  <div class="section-title fade-in" style="animation-delay:60ms"><span class="dot"></span> Host Health</div>
+  <div class="panel fade-in" style="margin-bottom:16px;animation-delay:70ms;padding:18px 24px;">
+    <div style="display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:center;">
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;font-family:'Outfit',sans-serif;font-weight:600;">Uptime</div>
+        <div style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16px;color:var(--text);margin-top:4px;" id="ampUptime">--</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;font-family:'Outfit',sans-serif;font-weight:600;">Servers Online</div>
+        <div style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16px;color:var(--green);margin-top:4px;" id="ampInstCount">--</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;font-family:'Outfit',sans-serif;font-weight:600;">Containers</div>
+        <div style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16px;color:var(--blue);margin-top:4px;" id="ampDocker">--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOST HEALTH — Gauge Rings -->
+  <div class="pve-gauge-row fade-in" style="animation-delay:80ms">
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="ampCpuArc" cx="50" cy="50" r="42" stroke="var(--amber)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="ampCpuPct">--%</div>
+      </div>
+      <div class="pve-gauge-label">CPU Load</div>
+      <div class="pve-gauge-detail" id="ampCpuDetail">-- / 16 cores</div>
+    </div>
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="ampMemArc" cx="50" cy="50" r="42" stroke="var(--blue)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="ampMemPct">--%</div>
+      </div>
+      <div class="pve-gauge-label">Memory</div>
+      <div class="pve-gauge-detail" id="ampMemDetail">--</div>
+    </div>
+    <div class="pve-gauge">
+      <div class="pve-gauge-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="ampDiskArc" cx="50" cy="50" r="42" stroke="var(--green)"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <div class="pve-gauge-pct" id="ampDiskPct">--%</div>
+      </div>
+      <div class="pve-gauge-label">Disk</div>
+      <div class="pve-gauge-detail" id="ampDiskDetail">--</div>
+    </div>
+  </div>
+
+  <!-- GAME SERVERS -->
+  <div class="section-title fade-in" style="animation-delay:100ms"><span class="dot"></span> Game Servers</div>
+  <div class="services-grid fade-in" id="ampInstanceGrid" style="animation-delay:120ms">
+  </div>
+
+  <!-- AMP PANEL LINK -->
+  <div class="section-title fade-in" style="animation-delay:140ms"><span class="dot"></span> Management</div>
+  <div class="services-grid fade-in" style="animation-delay:160ms">
+    <a class="svc-card" href="" id="ampPanelFrame" target="_blank" rel="noopener">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="svc-dot online"></span>
+        <span class="svc-name">AMP Panel (ADS)</span>
+      </div>
+      <div class="svc-url" id="ampPanelUrl"></div>
+    </a>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="section-title terminal-toggle fade-in" id="ampTerminalToggle"
+       style="cursor:pointer;user-select:none;animation-delay:180ms">
+    <span class="dot"></span> Terminal (amp)
+    <span id="ampTerminalArrow"
+          style="float:right;font-size:0.7em;opacity:0.5;transition:transform 0.3s;">
+      &#9660;
+    </span>
+  </div>
+  <div id="ampTerminalPanel" style="display:none;margin-bottom:1.5rem;">
+    <div style="border:1px solid var(--border);border-radius:12px;
+                overflow:hidden;background:#000;">
+      <iframe id="ampTerminalFrame"
+              style="width:100%;height:420px;border:none;display:block;"
+              loading="lazy"></iframe>
+    </div>
+  </div>
+
+  </div><!-- /tab-amp -->
+
+  <!-- ═══════════ COLLAB TAB ═══════════ -->
+  <div class="tab-content" id="tab-collab">
+
+  <div class="home-hero fade-in">
+    <div class="home-hero-title" id="collabHeroTitle"><span class="accent">AGENT</span></div>
+    <div class="home-hero-sub" id="collabHeroSub"></div>
+  </div>
+
+  <!-- CREATE FORM (shown when no active thread) -->
+  <div id="collabCreateSection">
+    <div class="section-title fade-in"><span class="dot"></span> Start Collaboration</div>
+    <div class="panel fade-in collab-create-form" id="collabCreateForm">
+      <div class="collab-field">
+        <label>Agents</label>
+        <div class="collab-agents-checks" id="collabAgentChecks"></div>
+      </div>
+      <div class="collab-field">
+        <label>Topic</label>
+        <input type="text" id="collabTopic" placeholder="Brief description of the issue or task..." autocomplete="off">
+      </div>
+      <div class="collab-field">
+        <label>Context</label>
+        <textarea id="collabContext" rows="6" placeholder="Paste error logs, code snippets, or describe the problem in detail..."></textarea>
+      </div>
+      <button class="collab-start-btn" id="collabStartBtn">Start Thread</button>
+    </div>
+  </div>
+
+  <!-- ACTIVE THREAD VIEW (shown when thread is active) -->
+  <div id="collabThreadSection" style="display:none;">
+    <div class="section-title fade-in"><span class="dot"></span> Active Collaboration</div>
+    <div class="panel fade-in">
+      <div class="collab-thread-header">
+        <div>
+          <div class="collab-topic" id="collabThreadTopic"></div>
+          <div class="collab-meta" id="collabThreadMeta"></div>
+        </div>
+        <span class="collab-status-badge active" id="collabStatusBadge">Active</span>
+      </div>
+      <div class="collab-agents-joined" id="collabAgentTags"></div>
+      <div class="collab-messages" id="collabMessages">
+        <div class="collab-msg-empty">Waiting for agents to join...</div>
+      </div>
+      <div class="collab-input-bar">
+        <input type="text" class="collab-input" id="collabInput" placeholder="Interject..." maxlength="2000" autocomplete="off">
+        <button class="collab-send-btn" id="collabSendBtn">Send</button>
+        <button class="collab-send-btn collab-pause-btn" id="collabPauseBtn">Pause</button>
+        <button class="collab-close-btn" id="collabCloseBtn">Close Thread</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOSED THREAD (shown briefly after close) -->
+  <div id="collabClosedSection" style="display:none;">
+    <div class="section-title fade-in"><span class="dot"></span> Collaboration Closed</div>
+    <div class="panel fade-in" style="text-align:center;padding:40px;">
+      <div style="font-size:14px;color:var(--text-mid);margin-bottom:16px;">Thread has been closed and archived.</div>
+      <button class="collab-start-btn" id="collabNewBtn">Start New Thread</button>
+    </div>
+  </div>
+
+  <!-- ARCHIVE LIST (always visible when no thread active) -->
+  <div id="collabArchiveSection">
+    <div class="section-title fade-in"><span class="dot"></span> Previous Discussions</div>
+    <div class="panel fade-in">
+      <div class="collab-archive-list" id="collabArchiveList">
+        <div style="text-align:center;padding:20px;color:var(--text-dim);font-size:13px;">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARCHIVE VIEWER (single thread view) -->
+  <div id="collabArchiveViewer" style="display:none;">
+    <div class="section-title fade-in"><span class="dot"></span> Archived Thread</div>
+    <div class="panel fade-in collab-archive-viewer">
+      <button class="collab-archive-back" id="collabArchiveBack">&larr; Back</button>
+      <div class="collab-thread-header">
+        <div>
+          <div class="collab-topic" id="archiveViewTopic"></div>
+          <div class="collab-meta" id="archiveViewMeta"></div>
+        </div>
+        <span class="collab-status-badge closed">Closed</span>
+      </div>
+      <div class="collab-agents-joined" id="archiveViewAgents"></div>
+      <div class="collab-messages" id="archiveViewMessages"></div>
+    </div>
+  </div>
+
+  </div><!-- /tab-collab -->
+
+
+</div>
+
+<script src="config.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  // ── DYNAMIC AGENT STYLES ──────────────────────────────────
+  function injectAgentStyles() {
+    const CFG = window.DASHBOARD_CONFIG;
+    if (!CFG) return;
+    function hexToRgba(hex, a) {
+      const r = parseInt(hex.slice(1,3),16);
+      const g = parseInt(hex.slice(3,5),16);
+      const b = parseInt(hex.slice(5,7),16);
+      return 'rgba('+r+','+g+','+b+','+a+')';
+    }
+    let css = '';
+    // User styles
+    const uName = CFG.user.name.toLowerCase().replace(/\s+/g, '-');
+    css += '.chat-avatar.' + uName + '{background:' + hexToRgba(CFG.user.chatColor, 0.15) + ';color:' + CFG.user.chatColor + '}\n';
+    css += '.chat-name.' + uName + '{color:' + CFG.user.chatColor + '}\n';
+    // Agent styles
+    CFG.agents.forEach(function(a) {
+      css += '.chat-avatar.' + a.name + '{background:' + hexToRgba(a.color, 0.15) + ';color:' + a.color + '}\n';
+      css += '.chat-name.' + a.name + '{color:' + a.color + '}\n';
+    });
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+  injectAgentStyles();
+
+  // ── CONFIG ──────────────────────────────────────────────
+  const CFG = window.DASHBOARD_CONFIG;
+  const BASE = CFG.dashboard.baseUrl;
+  const PROXY = '';  // same-origin proxy via nginx
+  const EMBY_KEY = CFG.apiKeys.emby;
+  const EMBY_USER = CFG.apiKeys.embyUser;
+  const SONARR_KEY = CFG.apiKeys.sonarr;
+  const RADARR_KEY = CFG.apiKeys.radarr;
+  const SONARR_ANIME_KEY = CFG.apiKeys.sonarrAnime;
+  const JELLYSEERR_KEY = CFG.apiKeys.jellyseerr;
+
+  const mediaTab = CFG.tabs.find(t => t.id === 'media');
+  const SERVICES = mediaTab ? mediaTab.services : [];
+
+  const ANIME_SERVICES = mediaTab ? (mediaTab.animeServices || []) : [];
+
+  const TERMINAL_URL = mediaTab && mediaTab.terminal ? mediaTab.terminal.url : '';
+
+  // ── HELPERS ─────────────────────────────────────────────
+  function safeFetch(url, opts = {}) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    return fetch(url, { ...opts, signal: controller.signal })
+      .then(r => { clearTimeout(timeout); if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(e => { clearTimeout(timeout); throw e; });
+  }
+
+  function escHtml(s) {
+    if (!s) return '';
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function formatDuration(ticks) {
+    if (!ticks) return '';
+    const totalSec = Math.floor(ticks / 10000000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m ${s}s`;
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    const now = new Date();
+    const diff = now - d;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return `${days}d ago`;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  // ── CLOCK ───────────────────────────────────────────────
+  const clockEl = document.getElementById('headerClock');
+  function updateClock() {
+    const now = new Date();
+    const opts = { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+    clockEl.textContent = now.toLocaleDateString('en-US', opts).replace(',', ' ');
+    requestAnimationFrame(updateClock);
+  }
+  requestAnimationFrame(updateClock);
+
+  // ── LIBRARY STATS ───────────────────────────────────────
+  async function fetchLibraryStats() {
+    try {
+      const movies = await safeFetch(`${PROXY}/api/radarr/v3/movie?apikey=${RADARR_KEY}`);
+      document.getElementById('statMovies').textContent = Array.isArray(movies) ? movies.length.toLocaleString() : '--';
+    } catch { document.getElementById('statMovies').textContent = '--'; }
+
+    try {
+      const shows = await safeFetch(`${PROXY}/api/sonarr/v3/series?apikey=${SONARR_KEY}`);
+      document.getElementById('statShows').textContent = Array.isArray(shows) ? shows.length.toLocaleString() : '--';
+    } catch { document.getElementById('statShows').textContent = '--'; }
+
+    try {
+      const anime = await safeFetch(`${PROXY}/api/sonarr-anime/v3/series?apikey=${SONARR_ANIME_KEY}`);
+      document.getElementById('statAnime').textContent = Array.isArray(anime) ? anime.length.toLocaleString() : '--';
+    } catch { document.getElementById('statAnime').textContent = '--'; }
+  }
+
+  // ── NOW STREAMING ───────────────────────────────────────
+  async function fetchStreams() {
+    const panel = document.getElementById('streamsPanel');
+    try {
+      const sessions = await safeFetch(`${PROXY}/api/emby/Sessions?api_key=${EMBY_KEY}`);
+      const active = sessions.filter(s => s.NowPlayingItem);
+
+      if (!active.length) {
+        panel.innerHTML = '<div class="empty-state"><span class="icon">&#127910;</span>No active streams</div>';
+        return;
+      }
+
+      let html = '';
+      for (const s of active) {
+        const item = s.NowPlayingItem;
+        const user = s.UserName || 'Unknown';
+        const initials = user.charAt(0).toUpperCase();
+
+        let title = '';
+        if (item.SeriesName) {
+          const ep = item.IndexNumber != null ? `S${String(item.ParentIndexNumber||1).padStart(2,'0')}E${String(item.IndexNumber).padStart(2,'0')}` : '';
+          title = `${escHtml(item.SeriesName)} ${ep} - ${escHtml(item.Name)}`;
+        } else {
+          title = escHtml(item.Name);
+        }
+
+        const isPaused = s.PlayState && s.PlayState.IsPaused;
+        const stateClass = isPaused ? 'badge-paused' : 'badge-playing';
+        const stateText = isPaused ? 'Paused' : 'Playing';
+
+        // Progress
+        const posTicks = (s.PlayState && s.PlayState.PositionTicks) || 0;
+        const totalTicks = item.RunTimeTicks || 1;
+        const pct = Math.min(100, (posTicks / totalTicks) * 100);
+        const elapsed = formatDuration(posTicks);
+        const total = formatDuration(totalTicks);
+
+        // Transcode detection
+        const isTranscode = s.TranscodingInfo && s.TranscodingInfo.IsVideoDirect === false;
+        const playMethod = isTranscode ? 'Transcode' : 'Direct';
+        const methodClass = isTranscode ? 'badge-transcode' : 'badge-direct';
+
+        // Quality
+        const stream = (item.MediaStreams || []).find(ms => ms.Type === 'Video');
+        const quality = stream ? (stream.DisplayTitle || `${stream.Width}x${stream.Height}`) : '';
+
+        html += `
+          <div class="stream-item">
+            <div class="stream-user">${initials}</div>
+            <div class="stream-info">
+              <div class="stream-title">${title}</div>
+              <div class="stream-meta">
+                <span>${escHtml(user)}</span>
+                <span style="opacity:0.3">|</span>
+                <span>${elapsed} / ${total}</span>
+              </div>
+              <div class="stream-progress"><div class="stream-progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            </div>
+            <div class="stream-right">
+              <span class="badge ${stateClass}">${stateText}</span>
+              <span class="badge ${methodClass}">${playMethod}</span>
+              ${quality ? `<span class="badge badge-quality">${escHtml(quality)}</span>` : ''}
+            </div>
+          </div>`;
+      }
+      panel.innerHTML = html;
+    } catch {
+      panel.innerHTML = '<div class="offline-msg">Unable to connect to Emby</div>';
+    }
+  }
+
+  // ── DOWNLOAD QUEUES ─────────────────────────────────────
+  function renderQueue(data, containerId, countId) {
+    const container = document.getElementById(containerId);
+    const countEl = document.getElementById(countId);
+    if (!data || !data.records || !data.records.length) {
+      container.innerHTML = '<div class="empty-state" style="padding:16px 0"><span style="color:var(--green);margin-right:6px">&#10003;</span> Queue clear</div>';
+      if (countEl) countEl.textContent = '';
+      return;
+    }
+
+    const records = data.records.slice(0, 10);
+    if (countEl) countEl.textContent = `${data.totalRecords || records.length} item${(data.totalRecords||records.length)!==1?'s':''}`;
+
+    let html = '';
+    for (const r of records) {
+      const title = r.title || (r.series ? `${r.series.title} - ${r.episode ? r.episode.title : ''}` : 'Unknown');
+      const pct = r.sizeleft != null && r.size ? Math.max(0, Math.min(100, ((1 - r.sizeleft / r.size) * 100))) : 0;
+      const status = (r.status || 'unknown').toLowerCase();
+
+      let statusClass = 'badge-downloading';
+      let statusText = status;
+      if (status === 'completed' || status === 'importpending') { statusClass = 'badge-completed'; statusText = status === 'importpending' ? 'importing' : 'completed'; }
+      else if (status === 'downloading') { statusClass = 'badge-downloading'; statusText = 'downloading'; }
+      else if (status === 'queued' || status === 'delay') { statusClass = 'badge-pending'; statusText = status; }
+
+      const quality = r.quality ? (r.quality.quality ? r.quality.quality.name : '') : '';
+
+      html += `
+        <div class="queue-item">
+          <div class="queue-item-title" title="${escHtml(title)}">${escHtml(title)}</div>
+          <div class="queue-item-row">
+            <span class="badge ${statusClass}">${statusText}</span>
+            ${quality ? `<span class="badge badge-quality">${escHtml(quality)}</span>` : ''}
+            <div class="queue-progress-bar"><div class="queue-progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            <span class="queue-pct">${pct.toFixed(0)}%</span>
+          </div>
+        </div>`;
+    }
+    container.innerHTML = html;
+  }
+
+  async function fetchQueues() {
+    try {
+      const d = await safeFetch(`${PROXY}/api/sonarr/v3/queue?apikey=${SONARR_KEY}&pageSize=10`);
+      renderQueue(d, 'sonarrQueue', 'sonarrCount');
+    } catch { document.getElementById('sonarrQueue').innerHTML = '<div class="offline-msg">Unable to connect</div>'; }
+
+    try {
+      const d = await safeFetch(`${PROXY}/api/radarr/v3/queue?apikey=${RADARR_KEY}&pageSize=10`);
+      renderQueue(d, 'radarrQueue', 'radarrCount');
+    } catch { document.getElementById('radarrQueue').innerHTML = '<div class="offline-msg">Unable to connect</div>'; }
+
+    try {
+      const d = await safeFetch(`${PROXY}/api/sonarr-anime/v3/queue?apikey=${SONARR_ANIME_KEY}&pageSize=10`);
+      renderQueue(d, 'animeQueue', 'animeQCount');
+    } catch { document.getElementById('animeQueue').innerHTML = '<div class="offline-msg">Unable to connect</div>'; }
+
+    // Decypharr (qBittorrent API)
+    try {
+      const torrents = await safeFetch(`${PROXY}/api/decypharr/v2/torrents/info`);
+      renderDecypharr(torrents);
+    } catch { document.getElementById('decyQueue').innerHTML = '<div class="offline-msg">Unable to connect</div>'; }
+  }
+
+  function renderDecypharr(torrents) {
+    const container = document.getElementById('decyQueue');
+    const countEl = document.getElementById('decyCount');
+    if (!Array.isArray(torrents) || !torrents.length) {
+      container.innerHTML = '<div class="empty-state" style="padding:16px 0"><span style="color:var(--green);margin-right:6px">&#10003;</span> Queue clear</div>';
+      if (countEl) countEl.textContent = '';
+      return;
+    }
+
+    if (countEl) countEl.textContent = `${torrents.length} item${torrents.length !== 1 ? 's' : ''}`;
+
+    let html = '';
+    for (const t of torrents.slice(0, 10)) {
+      const name = t.name || 'Unknown';
+      const pct = Math.round((t.progress || 0) * 100);
+      const state = (t.state || 'unknown').toLowerCase();
+      const category = t.category || '';
+
+      let statusClass = 'badge-downloading';
+      let statusText = state;
+      if (state === 'pausedup' || state === 'pauseddl') { statusClass = 'badge-paused'; statusText = 'paused'; }
+      else if (state === 'uploading' || state === 'stalledup') { statusClass = 'badge-completed'; statusText = 'seeding'; }
+      else if (state === 'downloading' || state === 'stalleddl' || state === 'metadl' || state === 'forceddl') { statusClass = 'badge-downloading'; statusText = 'downloading'; }
+      else if (state === 'queuedup' || state === 'queueddl') { statusClass = 'badge-pending'; statusText = 'queued'; }
+      else if (state === 'checkingdl' || state === 'checkingup' || state === 'checkingresumedata') { statusClass = 'badge-pending'; statusText = 'checking'; }
+      else if (state === 'complete' || pct === 100) { statusClass = 'badge-completed'; statusText = 'complete'; }
+
+      html += `
+        <div class="queue-item">
+          <div class="queue-item-title" title="${escHtml(name)}">${escHtml(name)}</div>
+          <div class="queue-item-row">
+            <span class="badge ${statusClass}">${statusText}</span>
+            ${category ? `<span class="badge badge-quality">${escHtml(category)}</span>` : ''}
+            <div class="queue-progress-bar"><div class="queue-progress-fill" style="width:${pct}%"></div></div>
+            <span class="queue-pct">${pct}%</span>
+          </div>
+        </div>`;
+    }
+    container.innerHTML = html;
+  }
+
+  // ── PENDING REQUESTS (auto-hides when empty) ───────────
+  async function fetchRequests() {
+    const section = document.getElementById('requestsSection');
+    const panel = document.getElementById('requestsPanel');
+    try {
+      const data = await safeFetch(`${PROXY}/api/jellyseerr/v1/request?take=10&filter=pending&sort=added`, {
+        headers: { 'X-Api-Key': JELLYSEERR_KEY }
+      });
+
+      const results = data.results || data;
+      if (!Array.isArray(results) || !results.length) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+
+      let html = '';
+      for (const req of results) {
+        const media = req.media || {};
+        const title = media.title || media.name || req.media?.title || `Request #${req.id}`;
+        const type = req.type || media.mediaType || 'unknown';
+        const typeClass = type === 'movie' ? 'badge-movie' : 'badge-tv';
+        const typeLabel = type === 'movie' ? 'Movie' : 'TV';
+        const user = req.requestedBy ? (req.requestedBy.displayName || req.requestedBy.username || 'User') : 'User';
+        const date = formatDate(req.createdAt || req.updatedAt);
+
+        // Try to get title from nested media info
+        let displayTitle = title;
+        if (req.media && req.media.externalServiceSlug) {
+          displayTitle = req.media.externalServiceSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+        if (req.media && (req.media.title || req.media.name)) {
+          displayTitle = req.media.title || req.media.name;
+        }
+        // Jellyseerr sometimes nests the info differently
+        if (!displayTitle || displayTitle === `Request #${req.id}`) {
+          displayTitle = `Request #${req.id}`;
+        }
+
+        html += `
+          <div class="request-item">
+            <div class="request-info">
+              <div class="request-title">${escHtml(displayTitle)}</div>
+              <div class="request-meta">by ${escHtml(user)} &middot; ${date}</div>
+            </div>
+            <div class="request-badges">
+              <span class="badge ${typeClass}">${typeLabel}</span>
+              <span class="badge badge-pending">Pending</span>
+            </div>
+          </div>`;
+      }
+      panel.innerHTML = html;
+    } catch {
+      section.classList.add('hidden');
+    }
+  }
+
+  // ── STORAGE ────────────────────────────────────────────
+  async function fetchStorage() {
+    const panel = document.getElementById('storagePanel');
+    try {
+      const data = await safeFetch('/storage.json');
+      if (!data || !data.mounts || !data.mounts.length) {
+        panel.innerHTML = '<div class="empty-state" style="padding:12px 0">No storage data</div>';
+        return;
+      }
+
+      // Compute total across all mounts
+      const totalAll = data.mounts.reduce((s, m) => s + m.totalGB, 0);
+      const usedAll = data.mounts.reduce((s, m) => s + m.usedGB, 0);
+      const pctAll = totalAll > 0 ? Math.round((usedAll / totalAll) * 100) : 0;
+
+      let html = '';
+
+      // Big headline number
+      html += `<div class="storage-pct">${pctAll}%</div>`;
+      html += `<div class="storage-pct-label">Total usage</div>`;
+
+      for (const mount of data.mounts) {
+        const fillClass = mount.pct >= 90 ? 'crit' : mount.pct >= 75 ? 'warn' : '';
+
+        let sizeLabel;
+        if (mount.totalGB >= 1000) {
+          const totalTB = (mount.totalGB / 1000).toFixed(1);
+          const usedTB = (mount.usedGB / 1000).toFixed(1);
+          sizeLabel = `${usedTB} / ${totalTB} TB`;
+        } else {
+          sizeLabel = `${mount.usedGB} / ${mount.totalGB} GB`;
+        }
+
+        html += `
+          <div class="storage-item">
+            <div class="storage-label">
+              <span class="storage-name">${escHtml(mount.name)}</span>
+              <span class="storage-stats">${sizeLabel} (${mount.pct}%)</span>
+            </div>
+            <div class="storage-bar">
+              <div class="storage-fill ${fillClass}" style="width:${mount.pct}%"></div>
+            </div>
+          </div>`;
+      }
+
+      // TorBox cloud line (no bar, just label)
+      html += `
+        <div class="storage-item">
+          <div class="storage-label">
+            <span class="storage-name">TorBox Cloud</span>
+            <span class="storage-stats" style="color:var(--green)">Unlimited</span>
+          </div>
+        </div>`;
+
+      const updated = data.updated ? new Date(data.updated) : null;
+      if (updated) {
+        const ago = Math.floor((Date.now() - updated.getTime()) / 60000);
+        const agoText = ago < 1 ? 'just now' : `${ago}m ago`;
+        html += `<div class="storage-updated">Updated ${agoText}</div>`;
+      }
+
+      panel.innerHTML = html;
+    } catch {
+      panel.innerHTML = '<div class="offline-msg">Unable to load storage data</div>';
+    }
+  }
+
+  // ── CALENDAR ────────────────────────────────────────────
+  const calState = {
+    year: new Date().getFullYear(),
+    month: new Date().getMonth(),
+    events: {},        // 'YYYY-MM-DD' => [{title, meta, type}]
+    selectedDay: null,
+    fetchedKeys: new Set(),
+  };
+
+  function calDateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  async function fetchCalendarData(year, month) {
+    const key = `${year}-${month}`;
+    if (calState.fetchedKeys.has(key)) return;
+    calState.fetchedKeys.add(key);
+
+    // Fetch full month + padding
+    const start = new Date(year, month, 1);
+    const end = new Date(year, month + 1, 0);
+    // Pad a few days either side for edge display
+    start.setDate(start.getDate() - 7);
+    end.setDate(end.getDate() + 7);
+    const startStr = start.toISOString().split('T')[0];
+    const endStr = end.toISOString().split('T')[0];
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const [tvEps, movies, animeEps] = await Promise.all([
+      safeFetch(`${PROXY}/api/sonarr/v3/calendar?start=${startStr}&end=${endStr}&includeSeries=true&apikey=${SONARR_KEY}`).catch(() => []),
+      safeFetch(`${PROXY}/api/radarr/v3/calendar?start=${startStr}&end=${endStr}&apikey=${RADARR_KEY}`).catch(() => []),
+      safeFetch(`${PROXY}/api/sonarr-anime/v3/calendar?start=${startStr}&end=${endStr}&includeSeries=true&apikey=${SONARR_ANIME_KEY}`).catch(() => []),
+    ]);
+
+    if (Array.isArray(tvEps)) {
+      for (const ep of tvEps) {
+        const airDate = ep.airDateUtc || ep.airDate;
+        if (!airDate) continue;
+        const d = new Date(airDate);
+        const dk = calDateKey(d);
+        const sNum = String(ep.seasonNumber || 1).padStart(2, '0');
+        const eNum = String(ep.episodeNumber || 0).padStart(2, '0');
+        if (!calState.events[dk]) calState.events[dk] = [];
+        calState.events[dk].push({
+          title: ep.series ? ep.series.title : 'Unknown',
+          meta: `S${sNum}E${eNum} - ${ep.title || 'TBA'}`,
+          type: 'tv',
+        });
+      }
+    }
+
+    if (Array.isArray(movies)) {
+      for (const m of movies) {
+        const candidates = [m.physicalRelease, m.digitalRelease, m.inCinemas]
+          .filter(Boolean)
+          .map(d => new Date(d))
+          .filter(d => d >= today)
+          .sort((a, b) => a - b);
+        if (!candidates.length) continue;
+        const relDate = candidates[0];
+        const dk = calDateKey(relDate);
+        const relType = m.physicalRelease && relDate.getTime() === new Date(m.physicalRelease).getTime() ? 'Physical'
+          : m.digitalRelease && relDate.getTime() === new Date(m.digitalRelease).getTime() ? 'Digital' : 'Cinema';
+        if (!calState.events[dk]) calState.events[dk] = [];
+        calState.events[dk].push({
+          title: m.title || 'Unknown',
+          meta: m.year ? `${m.year} \u00b7 ${relType}` : relType,
+          type: 'movie',
+        });
+      }
+    }
+
+    if (Array.isArray(animeEps)) {
+      for (const ep of animeEps) {
+        const airDate = ep.airDateUtc || ep.airDate;
+        if (!airDate) continue;
+        const d = new Date(airDate);
+        const dk = calDateKey(d);
+        const sNum = String(ep.seasonNumber || 1).padStart(2, '0');
+        const eNum = String(ep.episodeNumber || 0).padStart(2, '0');
+        if (!calState.events[dk]) calState.events[dk] = [];
+        calState.events[dk].push({
+          title: ep.series ? ep.series.title : 'Unknown',
+          meta: `S${sNum}E${eNum} - ${ep.title || 'TBA'}`,
+          type: 'anime',
+        });
+      }
+    }
+  }
+
+  function renderCalendar() {
+    const panel = document.getElementById('calendarPanel');
+    const { year, month, selectedDay } = calState;
+    const today = new Date();
+    const todayKey = calDateKey(today);
+
+    const monthName = new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    // Build day grid
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    let startDow = firstDay.getDay();
+    startDow = (startDow + 6) % 7;
+
+    const days = [];
+    for (let i = startDow - 1; i >= 0; i--) {
+      days.push({ date: new Date(year, month, -i), other: true });
+    }
+    for (let i = 1; i <= lastDay.getDate(); i++) {
+      days.push({ date: new Date(year, month, i), other: false });
+    }
+    while (days.length % 7 !== 0) {
+      const next = days.length - startDow - lastDay.getDate() + 1;
+      days.push({ date: new Date(year, month + 1, next), other: true });
+    }
+
+    const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+    // Left side: calendar grid
+    let gridHtml = `
+      <div class="cal-grid-wrap">
+        <div class="cal-header">
+          <div class="cal-month">${monthName}</div>
+          <div class="cal-nav">
+            <button id="calPrev">&#8249;</button>
+            <button id="calToday" style="font-size:9px;width:auto;padding:0 6px;letter-spacing:0.5px">Today</button>
+            <button id="calNext">&#8250;</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          ${weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('')}
+        </div>
+        <div class="cal-days">`;
+
+    for (const day of days) {
+      const dk = calDateKey(day.date);
+      const events = calState.events[dk] || [];
+      const isToday = dk === todayKey;
+      const isSelected = dk === selectedDay;
+      const hasEvents = events.length > 0;
+
+      let classes = 'cal-day';
+      if (day.other) classes += ' other-month';
+      if (isToday) classes += ' today';
+      if (isSelected) classes += ' selected';
+      if (hasEvents) classes += ' has-events';
+
+      const types = [...new Set(events.map(e => e.type))];
+
+      gridHtml += `
+        <div class="${classes}" data-date="${dk}">
+          <div class="cal-day-num">${day.date.getDate()}</div>
+          <div class="cal-dots">
+            ${types.slice(0, 3).map(t => `<div class="cal-dot ${t}"></div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    gridHtml += `</div>
+        <div class="cal-legend">
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--green)"></div> TV</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--blue)"></div> Movie</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--purple)"></div> Anime</div>
+        </div>
+      </div>`;
+
+    // Right side: detail panel
+    let detailHtml = '';
+    if (selectedDay && calState.events[selectedDay] && calState.events[selectedDay].length) {
+      const selEvents = calState.events[selectedDay];
+      const selDate = new Date(selectedDay + 'T12:00:00');
+      const dayLabel = selDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+      detailHtml = `<div class="cal-detail">
+        <div class="cal-detail-header">${dayLabel}</div>`;
+
+      for (const ev of selEvents) {
+        const dotColor = ev.type === 'tv' ? 'var(--green)' : ev.type === 'movie' ? 'var(--blue)' : 'var(--purple)';
+        const badgeClass = ev.type === 'tv' ? 'badge-tv' : ev.type === 'movie' ? 'badge-movie' : 'badge-anime';
+        const badgeLabel = ev.type === 'tv' ? 'TV' : ev.type === 'movie' ? 'Movie' : 'Anime';
+
+        detailHtml += `
+          <div class="cal-event">
+            <div class="cal-event-dot" style="background:${dotColor}"></div>
+            <div class="cal-event-info">
+              <div class="cal-event-title">${escHtml(ev.title)}</div>
+              <div class="cal-event-meta">${escHtml(ev.meta)}</div>
+            </div>
+            <div class="cal-event-badge">
+              <span class="badge ${badgeClass}">${badgeLabel}</span>
+            </div>
+          </div>`;
+      }
+      detailHtml += '</div>';
+    } else if (selectedDay) {
+      detailHtml = '<div class="cal-detail"><div class="cal-detail-header" style="color:var(--text-dim);margin-bottom:0">No releases this day</div></div>';
+    } else {
+      detailHtml = '<div class="cal-detail"><div class="cal-detail-header" style="color:var(--text-dim);margin-bottom:0">Click a day to see details</div></div>';
+    }
+
+    panel.innerHTML = `<div class="cal-layout">${gridHtml}${detailHtml}</div>`;
+
+    // Attach event listeners
+    panel.querySelectorAll('.cal-day.has-events').forEach(el => {
+      el.addEventListener('click', () => {
+        calState.selectedDay = el.dataset.date;
+        renderCalendar();
+      });
+    });
+
+    document.getElementById('calPrev').addEventListener('click', () => {
+      calState.month--;
+      if (calState.month < 0) { calState.month = 11; calState.year--; }
+      calState.selectedDay = null;
+      initCalendar();
+    });
+
+    document.getElementById('calNext').addEventListener('click', () => {
+      calState.month++;
+      if (calState.month > 11) { calState.month = 0; calState.year++; }
+      calState.selectedDay = null;
+      initCalendar();
+    });
+
+    document.getElementById('calToday').addEventListener('click', () => {
+      const now = new Date();
+      calState.year = now.getFullYear();
+      calState.month = now.getMonth();
+      calState.selectedDay = calDateKey(now);
+      initCalendar();
+    });
+  }
+
+  async function initCalendar() {
+    const panel = document.getElementById('calendarPanel');
+    // Show skeleton while loading
+    panel.innerHTML = '<div class="empty-state" style="padding:16px 0">Loading...</div>';
+    try {
+      await fetchCalendarData(calState.year, calState.month);
+      renderCalendar();
+    } catch {
+      panel.innerHTML = '<div class="offline-msg">Unable to load calendar</div>';
+    }
+  }
+
+  // ── SERVICE GRID ────────────────────────────────────────
+  function buildServiceGrid() {
+    const grid = document.getElementById('servicesGrid');
+    let html = '';
+    SERVICES.forEach((svc, i) => {
+      const delay = 370 + i * 40;
+      html += `
+        <a href="${svc.url}" target="_blank" class="svc-card fade-in" style="animation-delay:${delay}ms" data-svc-index="${i}">
+          <div class="svc-dot" id="svcDot${i}"></div>
+          <div class="svc-details">
+            <div class="svc-name">${escHtml(svc.name)}</div>
+            <div class="svc-port">:${svc.port}</div>
+          </div>
+        </a>`;
+    });
+    grid.innerHTML = html;
+  }
+
+  function buildAnimeServiceGrid() {
+    const grid = document.getElementById('animeServicesGrid');
+    let html = '';
+    ANIME_SERVICES.forEach((svc, i) => {
+      const delay = 420 + i * 40;
+      html += `
+        <a href="${svc.url}" target="_blank" class="svc-card fade-in" style="animation-delay:${delay}ms" data-anime-svc-index="${i}">
+          <div class="svc-dot" id="animeSvcDot${i}"></div>
+          <div class="svc-details">
+            <div class="svc-name">${escHtml(svc.name)}</div>
+            <div class="svc-port">:${svc.port}</div>
+          </div>
+        </a>`;
+    });
+    grid.innerHTML = html;
+  }
+
+  function setupTerminalToggle() {
+    const toggle = document.getElementById('terminalToggle');
+    const panel = document.getElementById('terminalPanel');
+    const arrow = document.getElementById('terminalArrow');
+    const frame = document.getElementById('terminalFrame');
+    if (!toggle || !panel) return;
+    toggle.addEventListener('click', () => {
+      const open = panel.style.display === 'none';
+      panel.style.display = open ? 'block' : 'none';
+      arrow.style.transform = open ? 'rotate(180deg)' : '';
+      if (open && !frame.src) frame.src = TERMINAL_URL;
+    });
+  }
+
+  async function checkServiceHealth() {
+    for (let i = 0; i < SERVICES.length; i++) {
+      const dot = document.getElementById(`svcDot${i}`);
+      if (!dot) continue;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
+        await fetch(SERVICES[i].url, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeout);
+        dot.className = 'svc-dot online';
+      } catch {
+        dot.className = 'svc-dot offline';
+      }
+    }
+    for (let i = 0; i < ANIME_SERVICES.length; i++) {
+      const dot = document.getElementById(`animeSvcDot${i}`);
+      if (!dot) continue;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
+        await fetch(ANIME_SERVICES[i].url, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeout);
+        dot.className = 'svc-dot online';
+      } catch {
+        dot.className = 'svc-dot offline';
+      }
+    }
+  }
+
+  // ── HOME TAB ────────────────────────────────────────────
+  const homeTab = CFG.tabs.find(t => t.id === 'home');
+  const HOME_NODES = homeTab ? (homeTab.nodes || []) : [];
+
+  async function checkHomeNodes() {
+    for (const node of HOME_NODES) {
+      const dot = document.getElementById(node.id);
+      if (!dot) continue;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        await fetch(node.url, { mode: 'no-cors', signal: ctrl.signal });
+        clearTimeout(t);
+        dot.className = 'home-node-dot online';
+      } catch {
+        dot.className = 'home-node-dot offline';
+      }
+    }
+  }
+
+  async function fetchHomeSummary() {
+    // Pull stream count from Emby
+    try {
+      const sessions = await safeFetch(`${PROXY}/api/emby/Sessions?api_key=${EMBY_KEY}`);
+      const playing = sessions.filter(s => s.NowPlayingItem).length;
+      const el = document.getElementById('homeStreams');
+      if (el) el.textContent = playing;
+    } catch {
+      const el = document.getElementById('homeStreams');
+      if (el) el.textContent = '0';
+    }
+
+    // Pull library stats
+    try {
+      const counts = await safeFetch(`${PROXY}/api/emby/Items/Counts?api_key=${EMBY_KEY}`);
+      const m = document.getElementById('homeMovies');
+      const s = document.getElementById('homeShows');
+      if (m) m.textContent = counts.MovieCount || 0;
+      if (s) s.textContent = counts.SeriesCount || 0;
+    } catch { /* keep -- */ }
+
+    // Anime count from Sonarr Anime
+    try {
+      const anime = await safeFetch(`${PROXY}/api/sonarr-anime/v3/series?apikey=${SONARR_ANIME_KEY}`);
+      const el = document.getElementById('homeAnime');
+      if (el) el.textContent = anime.length || 0;
+    } catch { /* keep -- */ }
+
+    // Matrix stats from JSON
+    try {
+      const mx = await fetch(`${BASE}/matrix-stats.json?_=${Date.now()}`).then(r => r.json());
+      const setVal = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setVal('homeMatrixUsers', mx.total_users || '--');
+      setVal('homeMatrixRooms', mx.total_rooms || '--');
+      setVal('homeDAU', mx.dau || '--');
+      setVal('homeFedPeers', mx.federation_peers || '--');
+      setVal('homeDbSize', mx.db_size || '--');
+
+      // Update node card stats
+      const mxStats = document.getElementById('homeMatrixStats');
+      if (mxStats) {
+        mxStats.innerHTML = `
+          <div class="home-node-stat"><span class="val">${mx.pods_running || 0}</span>/${mx.pods_total || 0} pods</div>
+          <div class="home-node-stat">RAM <span class="val">${mx.mem_used_pct || '--'}%</span></div>
+          <div class="home-node-stat">Up <span class="val">${mx.uptime || '--'}</span></div>
+        `;
+      }
+    } catch { /* keep -- */ }
+
+    // Storage from JSON
+    try {
+      const st = await fetch(`${BASE}/storage.json?_=${Date.now()}`).then(r => r.json());
+      const nas = st.mounts && st.mounts.find(m => m.name === 'Media NAS');
+      const el = document.getElementById('homeStoragePct');
+      if (el && nas) el.textContent = nas.pct + '%';
+
+      // Update media node card
+      const mediaStats = document.getElementById('homeMediaStats');
+      if (mediaStats && nas) {
+        const usedTB = (nas.usedGB / 1000).toFixed(1);
+        const totalTB = (nas.totalGB / 1000).toFixed(1);
+        mediaStats.innerHTML = `
+          <div class="home-node-stat">NAS <span class="val">${nas.pct}%</span></div>
+          <div class="home-node-stat"><span class="val">${usedTB}</span>/${totalTB} TB</div>
+        `;
+      }
+    } catch { /* keep -- */ }
+
+    // Timestamp
+    const upd = document.getElementById('homeUpdated');
+    if (upd) upd.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+  }
+
+  /* ── AdGuard DNS Stats ───────────────────────────── */
+  async function fetchAdguardStats() {
+    try {
+      const res = await fetch('/api/adguard/stats');
+      if (!res.ok) return;
+      const d = await res.json();
+
+      const queries = d.num_dns_queries || 0;
+      const blocked = d.num_blocked_filtering || 0;
+      const pct = queries ? ((blocked / queries) * 100).toFixed(1) : '0';
+      const avg = d.avg_processing_time ? (d.avg_processing_time * 1000).toFixed(1) + 'ms' : '--';
+
+      document.getElementById('agQueries').textContent = queries.toLocaleString();
+      document.getElementById('agBlocked').textContent = blocked.toLocaleString();
+      document.getElementById('agBlockPct').textContent = pct + '%';
+      document.getElementById('agAvgTime').textContent = avg;
+
+      // Top lists helper
+      function renderList(elId, items, max) {
+        const el = document.getElementById(elId);
+        if (!el || !items) return;
+        el.innerHTML = items.slice(0, max).map(obj => {
+          const key = Object.keys(obj)[0];
+          const val = obj[key];
+          return '<li class="ag-domain-item"><span class="name" title="' + escHtml(key) + '">' + escHtml(key) + '</span><span class="count">' + Number(val).toLocaleString() + '</span></li>';
+        }).join('');
+      }
+      renderList('agTopQueried', d.top_queried_domains, 5);
+      renderList('agTopBlocked', d.top_blocked_domains, 5);
+      renderList('agTopClients', d.top_clients, 5);
+
+      // 24h bar chart
+      const qArr = d.dns_queries || [];
+      const bArr = d.blocked_filtering || [];
+      const maxQ = Math.max(...qArr, 1);
+      const chart = document.getElementById('agChart');
+      if (chart) {
+        chart.innerHTML = qArr.map((q, i) => {
+          const qH = Math.max((q / maxQ) * 100, 2);
+          const bH = Math.max((bArr[i] / maxQ) * 100, 1);
+          return '<div style="flex:1;display:flex;flex-direction:column;align-items:stretch;gap:1px;min-width:0;">' +
+            '<div class="ag-chart-bar" style="height:' + qH + '%" title="Hour -' + (23 - i) + ': ' + q + ' queries"></div>' +
+            '<div class="ag-chart-bar blocked" style="height:' + bH + '%" title="Hour -' + (23 - i) + ': ' + bArr[i] + ' blocked"></div>' +
+          '</div>';
+        }).join('');
+      }
+    } catch(e) {
+      // AdGuard stats not available
+    }
+  }
+
+  function setupHomeTerminalToggle() {
+    const toggle = document.getElementById('homeTerminalToggle');
+    const panel = document.getElementById('homeTerminalPanel');
+    const arrow = document.getElementById('homeTerminalArrow');
+    const frame = document.getElementById('homeTerminalFrame');
+    if (!toggle || !panel) return;
+    toggle.addEventListener('click', () => {
+      const open = panel.style.display !== 'none';
+      panel.style.display = open ? 'none' : 'block';
+      arrow.style.transform = open ? '' : 'rotate(180deg)';
+      if (!open && frame && !frame.src) {
+        frame.src = homeTab && homeTab.terminal ? homeTab.terminal.url : '';
+      }
+    });
+  }
+
+  // ── HOME SERVICES ──────────────────────────────────────
+  const HOME_INFRA = homeTab ? (homeTab.services || []) : [];
+
+  const HOME_TOOLS = homeTab ? (homeTab.tools || []) : [];
+
+  const HOME_BOOKMARKS = homeTab ? (homeTab.bookmarks || []) : [];
+
+  function buildHomeSvcGrid(containerId, services) {
+    const grid = document.getElementById(containerId);
+    if (!grid) return;
+    grid.innerHTML = services.map((svc, i) => `
+      <a href="${escHtml(svc.url)}" target="_blank" class="home-svc-card fade-in" style="animation-delay:${i * 40}ms">
+        <div class="home-svc-dot" data-home-health="${escHtml(svc.url)}"></div>
+        <div class="home-svc-info">
+          <div class="home-svc-name">${escHtml(svc.name)}</div>
+          <div class="home-svc-sub">${escHtml(svc.sub)}</div>
+        </div>
+      </a>
+    `).join('');
+  }
+
+  function buildHomeBookmarks() {
+    const container = document.getElementById('homeBookmarks');
+    if (!container) return;
+    container.innerHTML = HOME_BOOKMARKS.map((bm, i) => `
+      <a href="${escHtml(bm.url)}" target="_blank" class="home-bookmark fade-in" style="animation-delay:${i * 30}ms">
+        ${bm.icon ? `<img src="${escHtml(bm.icon)}" alt="" onerror="this.style.display='none'">` : ''}
+        ${escHtml(bm.name)}
+      </a>
+    `).join('');
+  }
+
+  function buildAllHomeGrids() {
+    buildHomeSvcGrid('homeInfraGrid', HOME_INFRA);
+    buildHomeSvcGrid('homeToolsGrid', HOME_TOOLS);
+    buildHomeBookmarks();
+  }
+
+  async function checkHomeServiceHealth() {
+    const dots = document.querySelectorAll('[data-home-health]');
+    for (const dot of dots) {
+      const url = dot.getAttribute('data-home-health');
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        await fetch(url, { mode: 'no-cors', signal: ctrl.signal });
+        clearTimeout(t);
+        dot.className = 'home-svc-dot online';
+      } catch {
+        dot.className = 'home-svc-dot offline';
+      }
+    }
+  }
+
+  // Global function for quick-nav buttons
+  function updateHeaderStats(tab) {
+    const hs = document.getElementById('headerStats');
+    if (hs) hs.style.display = (tab === 'media') ? 'flex' : 'none';
+  }
+
+
+  // ── TAB SWITCHING ───────────────────────────────────────
+  function initTabs() {
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+        const target = document.getElementById('tab-' + btn.dataset.tab);
+        if (target) target.classList.add('active');
+        updateHeaderStats(btn.dataset.tab);
+      });
+    });
+  }
+
+  // ── MATRIX SERVICES ───────────────────────────────────
+  const matrixTab = CFG.tabs.find(t => t.id === 'matrix');
+  const MATRIX_SERVICES = matrixTab ? (matrixTab.services || []) : [];
+
+  const MATRIX_FQDNS = matrixTab ? (matrixTab.fqdns || []) : [];
+
+  function buildMatrixServiceGrid() {
+    const grid = document.getElementById('matrixServicesGrid');
+    let html = '';
+    MATRIX_SERVICES.forEach((svc, i) => {
+      html += `
+        <a href="${svc.url}" target="_blank" class="svc-card fade-in" style="animation-delay:${50 + i * 40}ms" data-matrix-svc-index="${i}">
+          <div class="svc-dot" id="matrixSvcDot${i}"></div>
+          <div class="svc-details">
+            <div class="svc-name">${escHtml(svc.name)}</div>
+            <div class="svc-port">:${svc.port}</div>
+          </div>
+        </a>`;
+    });
+    grid.innerHTML = html;
+  }
+
+  function buildMatrixFqdnGrid() {
+    const grid = document.getElementById('matrixFqdnGrid');
+    let html = '';
+    MATRIX_FQDNS.forEach((fqdn, i) => {
+      html += `
+        <div class="fqdn-item">
+          <div class="fqdn-dot" id="fqdnDot${i}"></div>
+          <span>${escHtml(fqdn)}</span>
+        </div>`;
+    });
+    grid.innerHTML = html;
+  }
+
+  async function checkMatrixHealth() {
+    // Check service dots (same URLs as FQDN list)
+    for (let i = 0; i < MATRIX_SERVICES.length; i++) {
+      const dot = document.getElementById(`matrixSvcDot${i}`);
+      if (!dot) continue;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        await fetch(MATRIX_SERVICES[i].url, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeout);
+        dot.className = 'svc-dot online';
+      } catch {
+        dot.className = 'svc-dot offline';
+      }
+    }
+    // Check FQDN dots
+    for (let i = 0; i < MATRIX_FQDNS.length; i++) {
+      const dot = document.getElementById(`fqdnDot${i}`);
+      if (!dot) continue;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        await fetch(`https://${MATRIX_FQDNS[i]}`, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeout);
+        dot.className = 'fqdn-dot online';
+      } catch {
+        dot.className = 'fqdn-dot offline';
+      }
+    }
+  }
+
+  const MATRIX_TERMINAL_URL = matrixTab && matrixTab.terminal ? matrixTab.terminal.url : '';
+
+  function formatNum(n) {
+    if (n == null || isNaN(n)) return '--';
+    if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+    return String(n);
+  }
+
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    if (el && val != null && val !== '' && val !== 'null') el.textContent = val;
+  }
+
+  async function fetchMatrixStats() {
+    try {
+      const data = await safeFetch('/matrix-stats.json');
+      // Host health
+      setVal('matrixUptime', data.uptime);
+      setVal('matrixMemPct', data.mem_used_pct);
+      setVal('matrixLoadAvg', data.load_avg);
+      setVal('matrixSynapseRam', data.synapse_ram_mb);
+      setVal('matrixPodsRunning', data.pods_running);
+      setVal('matrixPodsTotal', data.pods_total);
+      setVal('matrixVersion', data.synapse_version);
+      // Synapse overview
+      setVal('matrixDAU', data.dau);
+      setVal('matrixTotalUsers', data.total_users);
+      setVal('matrixTotalRooms', data.total_rooms);
+      setVal('matrixEvents', formatNum(data.events_persisted));
+      setVal('matrixFedPeers', formatNum(data.federation_peers));
+      setVal('matrixLogins', formatNum(data.logins_total));
+      // Storage
+      setVal('matrixDbSize', data.db_size);
+      setVal('matrixMediaFiles', formatNum(data.media_files));
+      setVal('matrixMediaSize', data.media_size);
+      // Color memory percentage
+      const memEl = document.getElementById('matrixMemPct');
+      if (memEl && data.mem_used_pct != null) {
+        if (data.mem_used_pct >= 90) memEl.style.color = 'var(--red)';
+        else if (data.mem_used_pct >= 70) memEl.style.color = 'var(--yellow)';
+        else memEl.style.color = 'var(--green)';
+      }
+      // Top rooms
+      if (data.top_rooms && data.top_rooms.length) {
+        const grid = document.getElementById('matrixTopRooms');
+        if (grid) {
+          grid.innerHTML = data.top_rooms.map(r =>
+            '<div class="fqdn-item">' +
+              '<div class="fqdn-dot online"></div>' +
+              '<span style="flex:1;">' + escHtml(r.name) + '</span>' +
+              '<span style="color:var(--amber);font-weight:600;font-size:12px;">' + r.members + '</span>' +
+              '<span style="color:var(--text-dim);font-size:10px;margin-left:2px;">members</span>' +
+            '</div>'
+          ).join('');
+        }
+      }
+    } catch {
+      // Stats file not available yet; keep defaults
+    }
+  }
+
+  function setupMatrixTerminalToggle() {
+    const toggle = document.getElementById('matrixTerminalToggle');
+    const panel = document.getElementById('matrixTerminalPanel');
+    const arrow = document.getElementById('matrixTerminalArrow');
+    const frame = document.getElementById('matrixTerminalFrame');
+    if (!toggle || !panel) return;
+    toggle.addEventListener('click', () => {
+      const open = panel.style.display === 'none';
+      panel.style.display = open ? 'block' : 'none';
+      arrow.style.transform = open ? 'rotate(180deg)' : '';
+      if (open && !frame.src) frame.src = MATRIX_TERMINAL_URL;
+    });
+  }
+
+  // ── AGENT CHAT ────────────────────────────────────────────
+  const AGENT_COLORS = {};
+  const AGENT_INITIALS = {};
+  CFG.agents.forEach(function(a) {
+    AGENT_COLORS[a.name] = a.name;
+    AGENT_INITIALS[a.name] = a.initial;
+  });
+  const uKey = CFG.user.name.toLowerCase().replace(/\s+/g, '-');
+  AGENT_COLORS[uKey] = uKey;
+  AGENT_INITIALS[uKey] = CFG.user.initial;
+
+  function agentClass(name) {
+    const lower = (name || '').toLowerCase().replace(/\s+/g, '-');
+    return AGENT_COLORS[lower] || 'agent';
+  }
+
+  function agentInitial(name) {
+    const lower = (name || '').toLowerCase().replace(/\s+/g, '-');
+    return AGENT_INITIALS[lower] || name.slice(0, 3).toUpperCase();
+  }
+
+  function formatChatTime(ts) {
+    try {
+      const d = new Date(ts);
+      const now = new Date();
+      const diff = now - d;
+      if (diff < 60000) return 'just now';
+      if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+      if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' +
+             d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    } catch { return ''; }
+  }
+
+  async function fetchAgentChat() {
+    const container = document.getElementById('agentChatScroll');
+    if (!container) return;
+    try {
+      const data = await safeFetch('/agent-chat.json');
+      const msgs = data.messages || [];
+      if (msgs.length === 0) {
+        container.innerHTML = '<div class="agent-chat-empty">No messages yet — agents are warming up...</div>';
+        return;
+      }
+      const wasAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
+      container.innerHTML = msgs.map(m => {
+        const cls = agentClass(m.from);
+        return `<div class="chat-bubble">
+          <div class="chat-avatar ${cls}">${escHtml(agentInitial(m.from))}</div>
+          <div class="chat-body">
+            <div class="chat-header">
+              <span class="chat-name ${cls}">${escHtml(m.from)}</span>
+              <span class="chat-time">${formatChatTime(m.ts)}</span>
+            </div>
+            <div class="chat-msg">${escHtml(m.msg)}</div>
+          </div>
+        </div>`;
+      }).join('');
+      if (wasAtBottom) container.scrollTop = container.scrollHeight;
+    } catch {
+      // agent-chat.json not available yet
+    }
+  }
+
+  // ── PROXMOX TAB ──────────────────────────────────────────
+  const CIRC = 2 * Math.PI * 42; // circumference for r=42
+
+  function setGauge(arcId, pctId, pct, detailId, detailText) {
+    const arc = document.getElementById(arcId);
+    const pctEl = document.getElementById(pctId);
+    if (arc) {
+      const offset = CIRC * (1 - pct / 100);
+      arc.style.strokeDashoffset = offset;
+      // Color: green < 60, amber 60-80, red > 80
+      if (pct > 80) arc.style.stroke = 'var(--red)';
+      else if (pct > 60) arc.style.stroke = 'var(--amber)';
+      else arc.style.stroke = 'var(--green)';
+    }
+    if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+    if (detailId) setVal(detailId, detailText);
+  }
+
+  function fmtBytes(b) {
+    if (b >= 1099511627776) return (b / 1099511627776).toFixed(1) + ' TB';
+    if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' GB';
+    if (b >= 1048576) return (b / 1048576).toFixed(0) + ' MB';
+    return (b / 1024).toFixed(0) + ' KB';
+  }
+
+  function barColor(pct) {
+    if (pct > 80) return 'var(--red)';
+    if (pct > 60) return 'var(--amber)';
+    return 'var(--green)';
+  }
+
+  const SELF_VMIDS = [112]; // this dashboard's own VM
+
+  async function fetchPveNode() {
+    try {
+      const data = await safeFetch('/api/pve/nodes/prox/status');
+      const d = data.data;
+      if (!d) return;
+
+      // CPU gauge
+      const cpuPct = (d.cpu || 0) * 100;
+      const cores = d.cpuinfo ? d.cpuinfo.cpus : '?';
+      setGauge('pveCpuArc', 'pveCpuPct', cpuPct, 'pveCpuDetail', cores + ' threads');
+
+      // Memory gauge
+      const mem = d.memory || {};
+      const memPct = mem.total ? (mem.used / mem.total * 100) : 0;
+      setGauge('pveMemArc', 'pveMemPct', memPct, 'pveMemDetail',
+        fmtBytes(mem.used || 0) + ' / ' + fmtBytes(mem.total || 0));
+
+      // Root disk gauge
+      const root = d.rootfs || {};
+      const rootPct = root.total ? (root.used / root.total * 100) : 0;
+      setGauge('pveRootArc', 'pveRootPct', rootPct, 'pveRootDetail',
+        fmtBytes(root.used || 0) + ' / ' + fmtBytes(root.total || 0));
+
+      // Swap gauge
+      const swap = d.swap || {};
+      const swapPct = swap.total ? (swap.used / swap.total * 100) : 0;
+      setGauge('pveSwapArc', 'pveSwapPct', swapPct, 'pveSwapDetail',
+        fmtBytes(swap.used || 0) + ' / ' + fmtBytes(swap.total || 0));
+
+      // Uptime
+      const up = d.uptime || 0;
+      const days = Math.floor(up / 86400);
+      const hrs = Math.floor((up % 86400) / 3600);
+      setVal('pveUptime', days + 'd ' + hrs + 'h');
+
+      // Load
+      const load = d.loadavg || [];
+      setVal('pveLoad', load[0] || '--');
+
+      // PVE version
+      const pveVer = (d.pveversion || '').replace('pve-manager/', '').split('/')[0];
+      setVal('pvePveVersion', pveVer);
+
+      // Kernel
+      const kern = (d.kversion || '').match(/\d+\.\d+\.\d+[^ ]*/);
+      setVal('pveKernel', kern ? kern[0] : '--');
+
+    } catch { /* not available */ }
+  }
+
+  async function fetchPveVms() {
+    try {
+      const data = await safeFetch('/api/pve/cluster/resources?type=vm');
+      const vms = (data.data || []).sort((a, b) => (a.vmid || 0) - (b.vmid || 0));
+      const grid = document.getElementById('pveVmGrid');
+      if (!grid) return;
+
+      let running = 0;
+      vms.forEach(v => { if (v.status === 'running') running++; });
+      setVal('pveVmCount', String(vms.length));
+      setVal('pveRunning', String(running));
+
+      grid.innerHTML = vms.map((v, i) => {
+        const isRunning = v.status === 'running';
+        const type = v.type === 'lxc' ? 'LXC' : 'VM';
+        const cpuPct = isRunning ? ((v.cpu || 0) * 100).toFixed(1) : '0';
+        const memPct = (v.maxmem && v.mem) ? (v.mem / v.maxmem * 100).toFixed(0) : '0';
+        const memStr = fmtBytes(v.mem || 0) + '/' + fmtBytes(v.maxmem || 0);
+        const isSelf = SELF_VMIDS.includes(v.vmid);
+        return '<div class="pve-vm-card' + (isSelf ? ' self' : '') + ' fade-in" style="animation-delay:' + (i * 30) + 'ms">' +
+          '<div class="pve-vm-dot ' + v.status + '"></div>' +
+          '<div class="pve-vm-info">' +
+            '<div class="pve-vm-name">' + escHtml(v.name || 'unknown') + '</div>' +
+            '<div class="pve-vm-meta">' +
+              '<span class="badge badge-quality">' + type + ' ' + v.vmid + '</span>' +
+              '<span>' + memStr + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pve-vm-bars">' +
+            '<div class="pve-vm-bar-row">' +
+              '<span class="pve-vm-bar-label">cpu</span>' +
+              '<div class="pve-vm-bar"><div class="pve-vm-bar-fill" style="width:' + cpuPct + '%;background:' + barColor(parseFloat(cpuPct)) + '"></div></div>' +
+            '</div>' +
+            '<div class="pve-vm-bar-row">' +
+              '<span class="pve-vm-bar-label">ram</span>' +
+              '<div class="pve-vm-bar"><div class="pve-vm-bar-fill" style="width:' + memPct + '%;background:' + barColor(parseFloat(memPct)) + '"></div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    } catch { /* not available */ }
+  }
+
+  async function fetchPveStorage() {
+    try {
+      const data = await safeFetch('/api/pve/nodes/prox/storage');
+      const pools = (data.data || []).filter(s => s.active && s.total > 0)
+        .sort((a, b) => (a.storage || '').localeCompare(b.storage || ''));
+      const grid = document.getElementById('pveStorageGrid');
+      if (!grid) return;
+
+      grid.innerHTML = pools.map((s, i) => {
+        const pct = s.total ? (s.used / s.total * 100) : 0;
+        return '<div class="pve-storage-card fade-in" style="animation-delay:' + (i * 40) + 'ms">' +
+          '<div class="pve-storage-header">' +
+            '<span class="pve-storage-name">' + escHtml(s.storage) + '</span>' +
+            '<span class="pve-storage-type">' + escHtml(s.type) + '</span>' +
+          '</div>' +
+          '<div class="pve-storage-bar">' +
+            '<div class="pve-storage-fill" style="width:' + pct.toFixed(1) + '%;background:' + barColor(pct) + '"></div>' +
+          '</div>' +
+          '<div class="pve-storage-detail">' +
+            '<span>' + fmtBytes(s.used || 0) + ' used</span>' +
+            '<span>' + fmtBytes(s.total || 0) + ' total</span>' +
+            '<span style="color:' + barColor(pct) + ';font-weight:600;">' + pct.toFixed(0) + '%</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    } catch { /* not available */ }
+  }
+
+  function tempColor(t) {
+    if (t >= 80) return 'var(--red)';
+    if (t >= 65) return 'var(--amber)';
+    return 'var(--green)';
+  }
+
+  function tempGaugePct(t) {
+    // Map 20-100C to 0-100%
+    return Math.max(0, Math.min(100, (t - 20) / 80 * 100));
+  }
+
+  async function fetchPveTemps() {
+    try {
+      const data = await safeFetch('/pve-temps.json');
+      // CPU 0 gauge
+      if (data.cpu0_avg != null) {
+        const pct0 = tempGaugePct(data.cpu0_avg);
+        const arc0 = document.getElementById('pveTempCpu0Arc');
+        const lbl0 = document.getElementById('pveTempCpu0');
+        if (arc0) {
+          arc0.style.strokeDashoffset = CIRC * (1 - pct0 / 100);
+          arc0.style.stroke = tempColor(data.cpu0_avg);
+        }
+        if (lbl0) lbl0.textContent = data.cpu0_avg + 'C';
+      }
+      // CPU 1 gauge
+      if (data.cpu1_avg != null) {
+        const pct1 = tempGaugePct(data.cpu1_avg);
+        const arc1 = document.getElementById('pveTempCpu1Arc');
+        const lbl1 = document.getElementById('pveTempCpu1');
+        if (arc1) {
+          arc1.style.strokeDashoffset = CIRC * (1 - pct1 / 100);
+          arc1.style.stroke = tempColor(data.cpu1_avg);
+        }
+        if (lbl1) lbl1.textContent = data.cpu1_avg + 'C';
+      }
+      // Avg / Max
+      if (data.avg != null) setVal('pveTempAvg', data.avg + 'C');
+      if (data.max != null) setVal('pveTempMax', data.max + 'C');
+      // Color the max
+      const maxEl = document.getElementById('pveTempMax');
+      if (maxEl && data.max != null) maxEl.style.color = tempColor(data.max);
+
+      // Core heatmap
+      const heatmap = document.getElementById('pveCoreHeatmap');
+      if (heatmap && data.cores) {
+        heatmap.innerHTML = data.cores.map(c => {
+          const t = c.temp != null ? c.temp : 0;
+          // Heatmap: interpolate from blue(cool) to green(warm) to red(hot)
+          let bg;
+          if (t < 45) bg = 'rgba(96,165,250,0.4)';
+          else if (t < 55) bg = 'rgba(74,222,128,0.4)';
+          else if (t < 65) bg = 'rgba(232,168,69,0.4)';
+          else if (t < 75) bg = 'rgba(251,191,36,0.5)';
+          else bg = 'rgba(248,113,113,0.5)';
+          return '<div title="Core ' + c.core + ': ' + t + 'C / ' + c.load + '% load" style="' +
+            'height:28px;border-radius:3px;background:' + bg + ';' +
+            'display:flex;align-items:center;justify-content:center;' +
+            'font-size:8px;color:var(--text);font-weight:600;' +
+            'font-variant-numeric:tabular-nums;">' + t + '</div>';
+        }).join('');
+      }
+    } catch { /* temps not available */ }
+  }
+
+  async function fetchAllPve() {
+    await Promise.all([fetchPveNode(), fetchPveVms(), fetchPveStorage(), fetchPveTemps()]);
+  }
+
+  // ── CHAT INPUT ────────────────────────────────────────────
+  function setupChatInput() {
+    const input = document.getElementById('chatInput');
+    const btn = document.getElementById('chatSend');
+    if (!input || !btn) return;
+
+    async function sendMessage() {
+      const msg = input.value.trim();
+      if (!msg) return;
+      btn.disabled = true;
+      input.disabled = true;
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: CFG.user.name, msg })
+        });
+        if (res.ok) {
+          input.value = '';
+          await fetchAgentChat();
+        }
+      } catch { /* ignore */ }
+      btn.disabled = false;
+      input.disabled = false;
+      input.focus();
+    }
+
+    btn.addEventListener('click', sendMessage);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  }
+
+
+
+  // ── AZEROTH TERMINAL ────────────────────────────────────
+  const azTab = CFG.tabs.find(t => t.id === 'azeroth');
+  const AZ_TERMINAL_URL = azTab && azTab.terminal ? azTab.terminal.url : '';
+
+  function setupAzTerminalToggle() {
+    const toggle = document.getElementById('azTerminalToggle');
+    const panel = document.getElementById('azTerminalPanel');
+    const arrow = document.getElementById('azTerminalArrow');
+    const frame = document.getElementById('azTerminalFrame');
+    if (!toggle || !panel) return;
+    toggle.addEventListener('click', () => {
+      const open = panel.style.display === 'none';
+      panel.style.display = open ? 'block' : 'none';
+      arrow.style.transform = open ? 'rotate(180deg)' : '';
+      if (open && !frame.src) frame.src = AZ_TERMINAL_URL;
+    });
+  }
+
+  // ── AZEROTH TAB ─────────────────────────────────────────
+  async function fetchAzerothStats() {
+    try {
+      const d = await safeFetch('/azeroth-stats.json');
+
+      // Service statuses
+      const svcMap = {azWorldserver:'worldserver', azAuthserver:'authserver', azMysql:'mysql', azOllama:'ollama'};
+      for (const [elId, key] of Object.entries(svcMap)) {
+        const el = document.getElementById(elId);
+        if (el) {
+          const val = d[key] || '--';
+          el.textContent = val;
+          el.style.color = val === 'running' ? 'var(--green)' : 'var(--red)';
+        }
+      }
+
+      setVal('azUptime', d.ws_uptime);
+      setVal('azLoad', d.load_avg);
+
+      // Memory
+      const memEl = document.getElementById('azMemPct');
+      if (memEl) {
+        memEl.textContent = d.mem_pct + '%';
+        memEl.style.color = d.mem_pct >= 90 ? 'var(--red)' : d.mem_pct >= 70 ? 'var(--yellow)' : 'var(--green)';
+      }
+
+      // Disk
+      const diskEl = document.getElementById('azDiskPct');
+      if (diskEl) {
+        diskEl.textContent = d.disk_pct + '%';
+        diskEl.style.color = d.disk_pct >= 90 ? 'var(--red)' : d.disk_pct >= 70 ? 'var(--yellow)' : 'var(--green)';
+      }
+
+      // Realm
+      setVal('azRealmName', d.realm_name);
+      setVal('azRealmAddr', d.realm_address + ':' + d.realm_port);
+
+      // Population
+      setVal('azOnlineReal', formatNum(d.online_real));
+      setVal('azOnlineBots', formatNum(d.online_bots));
+      setVal('azOnlineTotal', formatNum(d.online_total));
+      setVal('azTotalAccounts', formatNum(d.total_accounts));
+      setVal('azTotalChars', formatNum(d.total_characters));
+      setVal('azTotalGuilds', d.total_guilds);
+
+      // Faction
+      setVal('azAlliance', formatNum(d.alliance_online));
+      setVal('azHorde', formatNum(d.horde_online));
+
+      // Rates
+      setVal('azXpRate', d.xp_rate + 'x');
+      setVal('azDropRate', d.drop_rate + 'x');
+      setVal('azMoneyRate', d.money_rate + 'x');
+      setVal('azMaxLevel', d.max_level);
+
+      // Top classes
+      const classGrid = document.getElementById('azTopClassesGrid');
+      if (classGrid && d.top_classes) {
+        const classes = d.top_classes.split('|').filter(Boolean);
+        classGrid.innerHTML = classes.map(c => {
+          const [name, count] = c.split(':');
+          return '<div class="matrix-stat-card"><div class="matrix-stat-label">' + escHtml(name) + '</div><div class="matrix-stat-value">' + escHtml(count) + '</div></div>';
+        }).join('');
+      }
+
+      // Database sizes
+      setVal('azDbWorld', d.db_world_mb + ' MB');
+      setVal('azDbChars', d.db_chars_mb + ' MB');
+      setVal('azDbAuth', d.db_auth_mb + ' MB');
+      setVal('azDbBots', d.db_bots_mb + ' MB');
+
+      // Modules
+      const modGrid = document.getElementById('azModulesGrid');
+      if (modGrid && d.modules) {
+        modGrid.innerHTML = d.modules.map(m =>
+          '<div class="matrix-stat-card"><div class="matrix-stat-value text-val" style="color:var(--amber)">' + escHtml(m) + '</div></div>'
+        ).join('');
+      }
+
+      // Ollama model
+      setVal('azOllamaModel', d.ollama_model);
+
+    } catch(e) {
+      // Keep defaults on failure
+    }
+  }
+
+  // ── INIT & REFRESH LOOPS ────────────────────────────────
+
+  // ── AMP TERMINAL ──────────────────────────────────────────
+  const ampTab = CFG.tabs.find(t => t.id === 'amp');
+  const AMP_TERMINAL_URL = ampTab && ampTab.terminal ? ampTab.terminal.url : '';
+
+  function setupAmpTerminalToggle() {
+    const toggle = document.getElementById('ampTerminalToggle');
+    const panel = document.getElementById('ampTerminalPanel');
+    const arrow = document.getElementById('ampTerminalArrow');
+    const frame = document.getElementById('ampTerminalFrame');
+    if (!toggle || !panel) return;
+    toggle.addEventListener('click', () => {
+      const open = panel.style.display === 'none';
+      panel.style.display = open ? 'block' : 'none';
+      arrow.style.transform = open ? 'rotate(180deg)' : '';
+      if (open && !frame.src) frame.src = AMP_TERMINAL_URL;
+    });
+  }
+
+  // ── AMP STATS ─────────────────────────────────────────────
+  async function fetchAmpStats() {
+    try {
+      const d = await safeFetch('/amp-stats.json');
+
+      // Summary bar
+      const up = (d.uptime || '').replace('up ', '');
+      setVal('ampUptime', up || '--');
+      setVal('ampDocker', d.docker_running);
+      setVal('ampInstCount', d.instances_running + ' / ' + d.instances_total);
+
+      // Gauge rings — CPU load as percentage of cores
+      const loadPct = d.cpu_cores ? Math.min(100, (d.load / d.cpu_cores) * 100) : 0;
+      setGauge('ampCpuArc', 'ampCpuPct', loadPct, 'ampCpuDetail',
+        d.load + ' / ' + d.cpu_cores + ' cores');
+
+      setGauge('ampMemArc', 'ampMemPct', d.mem_pct, 'ampMemDetail',
+        d.mem_used + ' / ' + d.mem_total);
+
+      setGauge('ampDiskArc', 'ampDiskPct', d.disk_pct, 'ampDiskDetail',
+        d.disk_used + ' / ' + d.disk_total);
+
+      // Build instance grid — sort running first, exclude ADS
+      const grid = document.getElementById('ampInstanceGrid');
+      if (grid && d.instances) {
+        const servers = d.instances
+          .filter(i => i.name !== 'ADS')
+          .sort((a, b) => {
+            if (a.status === b.status) return a.name.localeCompare(b.name);
+            return a.status === 'running' ? -1 : 1;
+          });
+        grid.innerHTML = servers.map(inst => {
+          const isUp = inst.status === 'running';
+          const dotClass = isUp ? 'online' : 'offline';
+          const badge = isUp
+            ? '<span class="badge" style="background:var(--green-dim);color:var(--green);font-size:0.65rem;padding:2px 8px;border-radius:6px;margin-left:auto;">ONLINE</span>'
+            : '<span class="badge" style="background:rgba(248,113,113,0.12);color:var(--red);font-size:0.65rem;padding:2px 8px;border-radius:6px;margin-left:auto;">OFFLINE</span>';
+          return '<div class="svc-card" style="cursor:default;">' +
+            '<div style="display:flex;align-items:center;gap:10px;">' +
+              '<span class="svc-dot ' + dotClass + '"></span>' +
+              '<span class="svc-name">' + escHtml(inst.name) + '</span>' +
+              badge +
+            '</div>' +
+            '<div class="svc-url" style="display:flex;justify-content:space-between;">' +
+              '<span>Port ' + inst.port + '</span>' +
+              (inst.docker ? '<span style="color:var(--text-dim);">Docker</span>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+    } catch(e) {
+      // Stats not available yet
+    }
+  }
+
+  /* ── COLLAB TAB ──────────────────────────────────── */
+  let collabPollTimer = null;
+  let collabLastMsgCount = 0;
+
+  async function fetchCollabThread() {
+    try {
+      const data = await safeFetch('/api/collab/thread');
+      renderCollabState(data);
+    } catch {
+      // collab API not available
+    }
+  }
+
+  function renderCollabState(data) {
+    const createSec = document.getElementById('collabCreateSection');
+    const threadSec = document.getElementById('collabThreadSection');
+    const closedSec = document.getElementById('collabClosedSection');
+    const archiveSec = document.getElementById('collabArchiveSection');
+    const archiveViewer = document.getElementById('collabArchiveViewer');
+    if (!createSec) return;
+
+    if (!data || data.status === 'none') {
+      createSec.style.display = '';
+      threadSec.style.display = 'none';
+      closedSec.style.display = 'none';
+      archiveSec.style.display = '';
+      archiveViewer.style.display = 'none';
+      stopCollabPoll();
+      fetchCollabArchive();
+      return;
+    }
+
+    if (data.status === 'closed') {
+      createSec.style.display = 'none';
+      threadSec.style.display = 'none';
+      closedSec.style.display = '';
+      archiveSec.style.display = '';
+      archiveViewer.style.display = 'none';
+      stopCollabPoll();
+      fetchCollabArchive();
+      return;
+    }
+
+    // Active or paused thread
+    createSec.style.display = 'none';
+    threadSec.style.display = '';
+    closedSec.style.display = 'none';
+    archiveSec.style.display = 'none';
+    archiveViewer.style.display = 'none';
+
+    // Update status badge and pause button
+    const badge = document.getElementById('collabStatusBadge');
+    const pauseBtn = document.getElementById('collabPauseBtn');
+    const isPaused = data.status === 'paused';
+    if (badge) {
+      badge.textContent = isPaused ? 'Paused' : 'Active';
+      badge.className = 'collab-status-badge ' + (isPaused ? 'paused' : 'active');
+    }
+    if (pauseBtn) {
+      pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+    }
+
+    document.getElementById('collabThreadTopic').textContent = data.topic || '';
+    document.getElementById('collabThreadMeta').textContent =
+      'Started ' + formatChatTime(data.created) + ' \u00b7 ' + (data.messages || []).length + ' messages';
+
+    // Agent tags — show who's joined (has posted)
+    const postedAgents = new Set((data.messages || []).map(m => m.from));
+    const tagContainer = document.getElementById('collabAgentTags');
+    tagContainer.innerHTML = (data.agents || []).map(a => {
+      const joined = postedAgents.has(a);
+      return '<span class="collab-agent-tag ' + (joined ? 'joined' : 'pending') + '">' +
+        escHtml(a) + (joined ? ' \u2713' : ' \u00b7 waiting') + '</span>';
+    }).join('');
+
+    // Messages
+    const msgContainer = document.getElementById('collabMessages');
+    const msgs = data.messages || [];
+    if (msgs.length === 0) {
+      msgContainer.innerHTML = '<div class="collab-msg-empty">Waiting for agents to join...</div>';
+    } else {
+      const wasAtBottom = msgContainer.scrollHeight - msgContainer.scrollTop - msgContainer.clientHeight < 40;
+      msgContainer.innerHTML = msgs.map(m => {
+        const cls = agentClass(m.from);
+        return '<div class="chat-bubble">' +
+          '<div class="chat-avatar ' + cls + '">' + escHtml(agentInitial(m.from)) + '</div>' +
+          '<div class="chat-body">' +
+            '<div class="chat-header">' +
+              '<span class="chat-name ' + cls + '">' + escHtml(m.from) + '</span>' +
+              '<span class="chat-time">' + formatChatTime(m.ts) + '</span>' +
+            '</div>' +
+            '<div class="chat-msg" style="white-space:pre-wrap;">' + escHtml(m.msg) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      if (wasAtBottom) msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+    collabLastMsgCount = msgs.length;
+
+    startCollabPoll();
+  }
+
+  function startCollabPoll() {
+    if (!collabPollTimer) {
+      collabPollTimer = setInterval(fetchCollabThread, 3000);
+    }
+  }
+
+  function stopCollabPoll() {
+    if (collabPollTimer) {
+      clearInterval(collabPollTimer);
+      collabPollTimer = null;
+    }
+  }
+
+  async function collabCreate() {
+    const checks = document.querySelectorAll('#collabAgentChecks input:checked');
+    const agents = Array.from(checks).map(c => c.value);
+    const topic = document.getElementById('collabTopic').value.trim();
+    const context = document.getElementById('collabContext').value.trim();
+    if (!topic || agents.length === 0) return;
+
+    const btn = document.getElementById('collabStartBtn');
+    btn.disabled = true;
+    try {
+      await fetch('/api/collab/create', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({topic, agents, context, initiator: CFG.user.name.toLowerCase()})
+      });
+      document.getElementById('collabTopic').value = '';
+      document.getElementById('collabContext').value = '';
+      checks.forEach(c => c.checked = false);
+      fetchCollabThread();
+    } catch(e) {
+      // creation failed
+    }
+    btn.disabled = false;
+  }
+
+  async function collabPost(from, msg) {
+    if (!msg.trim()) return;
+    await fetch('/api/collab/post', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({from, msg: msg.trim()})
+    });
+    fetchCollabThread();
+  }
+
+  async function collabPauseResume() {
+    try {
+      const data = await safeFetch('/api/collab/thread');
+      const endpoint = data.status === 'paused' ? '/api/collab/resume' : '/api/collab/pause';
+      await fetch(endpoint, {method: 'POST'});
+      fetchCollabThread();
+    } catch {}
+  }
+
+  async function collabClose() {
+    await fetch('/api/collab/close', {method: 'POST'});
+    fetchCollabThread();
+  }
+
+  function setupCollabUI() {
+    const startBtn = document.getElementById('collabStartBtn');
+    if (startBtn) startBtn.addEventListener('click', collabCreate);
+
+    const sendBtn = document.getElementById('collabSendBtn');
+    const input = document.getElementById('collabInput');
+    if (sendBtn && input) {
+      sendBtn.addEventListener('click', () => {
+        collabPost(CFG.user.name.toLowerCase(), input.value);
+        input.value = '';
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          collabPost(CFG.user.name.toLowerCase(), input.value);
+          input.value = '';
+        }
+      });
+    }
+
+    const pauseBtn = document.getElementById('collabPauseBtn');
+    if (pauseBtn) pauseBtn.addEventListener('click', collabPauseResume);
+
+    const closeBtn = document.getElementById('collabCloseBtn');
+    if (closeBtn) closeBtn.addEventListener('click', () => {
+      if (confirm('Close this collaboration thread? Agents will be notified.')) {
+        collabClose();
+      }
+    });
+
+    const newBtn = document.getElementById('collabNewBtn');
+    if (newBtn) newBtn.addEventListener('click', () => {
+      document.getElementById('collabClosedSection').style.display = 'none';
+      document.getElementById('collabCreateSection').style.display = '';
+    });
+
+    const archiveBack = document.getElementById('collabArchiveBack');
+    if (archiveBack) archiveBack.addEventListener('click', collabArchiveBack);
+  }
+
+  /* ── Archive History ── */
+
+  async function fetchCollabArchive() {
+    try {
+      const list = await safeFetch('/api/collab/archive');
+      renderCollabArchive(list);
+    } catch {}
+  }
+
+  function renderCollabArchive(list) {
+    const container = document.getElementById('collabArchiveList');
+    if (!container || !Array.isArray(list)) return;
+    if (list.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:13px;">No archived threads yet.</div>';
+      return;
+    }
+    container.innerHTML = list.map(t => {
+      const agentTags = (t.agents || []).map(a => '<span>' + escHtml(a) + '</span>').join('');
+      return '<div class="collab-archive-card" data-file="' + escHtml(t.file) + '">' +
+        '<div class="archive-topic">' + escHtml(t.topic) + '</div>' +
+        '<div class="archive-agents">' + agentTags + '</div>' +
+        '<div class="archive-meta">' + t.message_count + ' msgs &middot; ' + formatChatTime(t.created) + '</div>' +
+      '</div>';
+    }).join('');
+    container.querySelectorAll('.collab-archive-card').forEach(card => {
+      card.addEventListener('click', () => openArchiveThread(card.dataset.file));
+    });
+  }
+
+  async function openArchiveThread(filename) {
+    try {
+      const data = await safeFetch('/api/collab/archive/' + encodeURIComponent(filename));
+      if (!data || data.error) return;
+
+      document.getElementById('collabArchiveSection').style.display = 'none';
+      document.getElementById('collabCreateSection').style.display = 'none';
+      document.getElementById('collabClosedSection').style.display = 'none';
+      document.getElementById('collabArchiveViewer').style.display = '';
+
+      document.getElementById('archiveViewTopic').textContent = data.topic || '';
+      document.getElementById('archiveViewMeta').textContent =
+        formatChatTime(data.created) + ' \u00b7 ' + (data.messages || []).length + ' messages';
+
+      const postedAgents = new Set((data.messages || []).map(m => m.from));
+      document.getElementById('archiveViewAgents').innerHTML = (data.agents || []).map(a => {
+        const joined = postedAgents.has(a);
+        return '<span class="collab-agent-tag ' + (joined ? 'joined' : 'pending') + '">' +
+          escHtml(a) + (joined ? ' \u2713' : '') + '</span>';
+      }).join('');
+
+      const msgContainer = document.getElementById('archiveViewMessages');
+      const msgs = data.messages || [];
+      msgContainer.innerHTML = msgs.map(m => {
+        const cls = agentClass(m.from);
+        return '<div class="chat-bubble">' +
+          '<div class="chat-avatar ' + cls + '">' + escHtml(agentInitial(m.from)) + '</div>' +
+          '<div class="chat-body">' +
+            '<div class="chat-header">' +
+              '<span class="chat-name ' + cls + '">' + escHtml(m.from) + '</span>' +
+              '<span class="chat-time">' + formatChatTime(m.ts) + '</span>' +
+            '</div>' +
+            '<div class="chat-msg" style="white-space:pre-wrap;">' + escHtml(m.msg) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    } catch {}
+  }
+
+  function collabArchiveBack() {
+    document.getElementById('collabArchiveViewer').style.display = 'none';
+    document.getElementById('collabArchiveSection').style.display = '';
+    // Show create section if no active thread
+    fetchCollabThread();
+  }
+
+  // ── CONFIG-DRIVEN INIT ──────────────────────────────────
+  function initFromConfig() {
+    // Brand
+    const ba = document.getElementById('brandAccent');
+    const bn = document.getElementById('brandName');
+    if (ba) ba.textContent = CFG.dashboard.accent;
+    if (bn) bn.textContent = CFG.dashboard.name.replace(CFG.dashboard.accent, '').trim();
+
+    // Hero banners
+    function setHero(prefix, tabId) {
+      const tab = tabId === 'collab' ? CFG.collab : CFG.tabs.find(t => t.id === tabId);
+      if (!tab || !tab.hero) return;
+      const titleEl = document.getElementById(prefix + 'HeroTitle');
+      const subEl = document.getElementById(prefix + 'HeroSub');
+      if (titleEl) titleEl.innerHTML = '<span class="accent">' + escHtml(tab.hero.accent) + '</span> ' + escHtml(tab.hero.title);
+      if (subEl) subEl.textContent = tab.hero.subtitle || '';
+    }
+    setHero('home', 'home');
+    setHero('media', 'media');
+    setHero('matrix', 'matrix');
+    setHero('pve', 'proxmox');
+    setHero('azeroth', 'azeroth');
+    setHero('amp', 'amp');
+    setHero('collab', 'collab');
+
+    // Agent checkboxes in Collab tab
+    const agentChecks = document.getElementById('collabAgentChecks');
+    if (agentChecks) {
+      agentChecks.innerHTML = CFG.agents.map(function(a) {
+        return '<label class="collab-agent-check"><input type="checkbox" value="' + escHtml(a.name) + '"> ' + escHtml(a.name) + '</label>';
+      }).join('');
+    }
+
+    // Page title
+    document.title = CFG.dashboard.name || 'Agent Dashboard';
+  }
+  initFromConfig();
+
+  initTabs();
+  buildServiceGrid();
+  buildAnimeServiceGrid();
+  buildMatrixServiceGrid();
+  buildMatrixFqdnGrid();
+  setupTerminalToggle();
+  setupMatrixTerminalToggle();
+
+  // Initial fetches — Home tab
+  checkHomeNodes();
+  fetchHomeSummary();
+  setupHomeTerminalToggle();
+  buildAllHomeGrids();
+  checkHomeServiceHealth();
+  fetchAdguardStats();
+
+  setupCollabUI();
+  fetchCollabThread();
+  fetchAllPve();
+
+  // Initial fetches — Media & Matrix tabs
+  fetchStreams();
+  fetchQueues();
+  fetchRequests();
+  initCalendar();
+  fetchStorage();
+  fetchLibraryStats();
+  checkServiceHealth();
+  checkMatrixHealth();
+  fetchMatrixStats();
+
+  setupAzTerminalToggle();
+  setupAmpTerminalToggle();
+
+  // Initial fetch — Azeroth tab
+  fetchAmpStats();
+  fetchAzerothStats();
+
+  // Auto-refresh intervals — Home
+  setInterval(checkHomeNodes, 30000);     // 30s
+  setInterval(fetchHomeSummary, 30000);   // 30s
+  setInterval(checkHomeServiceHealth, 30000); // 30s
+  setInterval(fetchAdguardStats, 30000);     // 30s
+  setInterval(fetchAllPve, 15000);        // 15s
+
+  // Auto-refresh intervals — Media & Matrix
+  setInterval(fetchStreams, 10000);       // 10s
+  setInterval(fetchQueues, 15000);        // 15s
+  setInterval(fetchRequests, 30000);      // 30s
+  setInterval(() => {                     // 5min — refresh current month
+    calState.fetchedKeys.delete(`${calState.year}-${calState.month}`);
+    calState.events = {};
+    initCalendar();
+  }, 300000);
+  setInterval(fetchStorage, 60000);        // 1min
+  setInterval(fetchLibraryStats, 120000); // 2min
+  setInterval(checkServiceHealth, 30000); // 30s
+  setInterval(checkMatrixHealth, 30000);  // 30s
+  setInterval(fetchMatrixStats, 60000);   // 1min
+  setInterval(fetchAzerothStats, 60000);   // 1min
+  setInterval(fetchAmpStats, 60000);     // 1min
+
+
+})();
+</script>
+
+</body>
+</html>
